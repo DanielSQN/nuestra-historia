@@ -1,6 +1,6 @@
 import type { Expression } from "@/game/sprites/character";
 
-export type ProfileId = "el" | "ella" | "perrito";
+export type ProfileId = "el" | "ella" | "perrita";
 
 export interface Profile {
   id: ProfileId;
@@ -22,7 +22,7 @@ export const PROFILES: Record<ProfileId, Profile> = {
     name: "Él",
     nickname: "Mi amor",
     tagline: "Jugador 1",
-    about: "Escribe aquí una descripción de él: cómo es, qué le gusta, qué lo hace especial.",
+    about: "Lentes oscuros, barba y todo de negro. Escribe aquí más sobre él: cómo es, qué le gusta, qué lo hace especial.",
     facts: [
       { label: "Cumpleaños", value: "01/01" },
       { label: "Comida favorita", value: "Pizza" },
@@ -36,21 +36,21 @@ export const PROFILES: Record<ProfileId, Profile> = {
     name: "Ella",
     nickname: "Mi vida",
     tagline: "Jugadora 2",
-    about: "Escribe aquí una descripción de ella: cómo es, qué le gusta, qué la hace especial.",
+    about: "Pelo largo, encaje negro y la lengüita afuera. Escribe aquí más sobre ella: cómo es, qué le gusta, qué la hace especial.",
     facts: [
       { label: "Cumpleaños", value: "01/01" },
       { label: "Comida favorita", value: "Sushi" },
       { label: "Color favorito", value: "Rosa" },
       { label: "Superpoder", value: "Iluminar cualquier lugar" },
     ],
-    favoriteExpression: "love",
+    favoriteExpression: "neutral",
   },
-  perrito: {
-    id: "perrito",
-    name: "Perrito",
+  perrita: {
+    id: "perrita",
+    name: "La perrita",
     nickname: "Bebé peludo",
     tagline: "Mascota oficial",
-    about: "El perrito de ella. Escribe aquí su nombre real, su raza y sus travesuras.",
+    about: "Blanca y negra, con su moñito rosado. Escribe aquí su nombre real, su raza y sus travesuras.",
     facts: [
       { label: "Raza", value: "¿?" },
       { label: "Juguete favorito", value: "Pelota" },

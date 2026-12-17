@@ -1,172 +1,211 @@
 import type { CharacterDef } from "./character";
-import { makeBlink, makeFaces } from "./character";
 
 /*
- * ⚠️ DISEÑOS PROVISIONALES ⚠️
- * Cuando tengamos los estilos definitivos de él, ella y el perrito,
- * se reemplazan estas matrices (y paletas). Cada letra es un color.
+ * Diseños oficiales (extraídos píxel a píxel del diseño "Nosotros en pixel art").
+ * Cada letra es un color de la paleta; "." es transparente; "_" en un
+ * parche significa "deja el píxel como está".
  */
 
-const shared = {
-  k: "#2b1d2e", // contorno
-  e: "#2b1d2e", // ojos
-  r: "#f59aa8", // rubor
-  m: "#9c3b4a", // boca
-  l: "#e0435a", // corazones (ojos enamorados)
-  t: "#7cc8ff", // lágrima
-};
+const K14 = "______________";
+const K18 = "__________________";
 
+// ------------------------------------------------------------------ ÉL
+// Lentes oscuros, barba y todo de negro.
 export const HIM: CharacterDef = {
   id: "him",
   palette: {
-    ...shared,
-    h: "#4a2f25",
-    s: "#f2c29b",
-    S: "#d99a74",
-    b: "#4a7bd1",
-    B: "#355aa0",
-    p: "#3a3f5c",
-    o: "#1d1a26",
+    a: "#1a1427", // contorno
+    b: "#241b19", // pelo
+    c: "#d5a37b", // piel
+    d: "#b8825e", // piel sombra
+    e: "#0f1016", // lentes
+    f: "#7996c2", // reflejo de los lentes
+    g: "#422d22", // barba
+    h: "#f0f2e9", // dientes / suela
+    i: "#363041", // ropa
+    j: "#4e495d", // ropa luz
+    k: "#c9c9d7", // hebilla
+    l: "#292639", // pantalón
+    L: "#ff5d7a", // corazones (enamorado)
+    q: "#d2525e", // boca abierta
+    T: "#7cc8ff", // lágrima
+    w: "#fffeff", // brillo
   },
   base: [
-    "................",
-    "....kkkkkkkk....",
-    "...khhhhhhhhk...",
-    "..khhhhhhhhhhk..",
-    "..khhhhhhhhhhk..",
-    "..khhshhhhhhhk..",
-    "..kssssssssssk..",
-    "..kssssssssssk..",
-    "..kssssssssssk..",
-    "..kssssssssssk..",
-    "..kssssssssssk..",
-    "...kkkkkkkkkk...",
-    "......kSSk......",
-    "...kkbbbbbbkk...",
-    "..kbbbbbbbbbbk..",
-    "..kbkbbbbbbkbk..",
-    "..kbkbbbbbbkbk..",
-    "..kbkBBBBBBkbk..",
-    "..kskppppppksk..",
-    "...kkppppppkk...",
-    "....kppkkppk....",
-    "....kppkkppk....",
-    "....kookkook....",
-    "....kkkkkkkk....",
+    "..aaaaaaaaaa..",
+    ".abbbbbbbbbba.",
+    ".abbbbbbbbbba.",
+    ".abbbbbbbbbba.",
+    ".abcbbccbccba.",
+    "adccccccccccda",
+    "adeeeecceeeeda",
+    "adefeeeefeeeda",
+    ".aceecccceeca.",
+    ".accccddcccca.",
+    ".aggcggggcgga.",
+    ".agghhhhhhgga.",
+    ".agggggggggga.",
+    "..agggggggga..",
+    "...aaiiiiaa...",
+    ".aaiiiiiiiiaa.",
+    "aiiiiiiiiiiiia",
+    "aijiiiiiiiijia",
+    "aijiiiiiiiijia",
+    "acaiiiiiiiiaca",
+    ".aaaaakkaaaaa.",
+    ".alllllllllla.",
+    ".allllaalllla.",
+    ".allllaalllla.",
+    ".ahhhhaahhhha.",
+    ".aaaaa..aaaaa.",
   ],
-  face: { x: 3, y: 6, patches: makeFaces("s") },
-  blink: { x: 3, y: 7, patch: makeBlink("s"), on: ["neutral", "surprised", "sad"] },
-  legs: {
-    y: 20,
-    frames: [
-      ["....kppkkppk....", "....kppkkppk....", "....kookkook....", "....kkkkkkkk...."],
-      ["....kppkkppk....", "...kppk..kppk...", "...kook..kook...", "...kkkk..kkkk..."],
-      ["....kppkkppk....", ".....kppppk.....", ".....kooook.....", ".....kkkkkk....."],
-    ],
+  // parches de las filas 6 a 12 (lentes, nariz y boca)
+  face: {
+    x: 0,
+    y: 6,
+    patches: {
+      happy: [K14, K14, K14, K14, K14, K14, K14], // sonrisa con dientes (como el diseño)
+      neutral: [K14, K14, K14, K14, ".aggcggggcgga.", ".agggaaaaggga.", K14],
+      love: ["adeLeLcceLeLda", "adeeLeeeeLeeda", K14, K14, K14, K14, K14],
+      surprised: [K14, K14, K14, K14, ".aggcaaaacgga.", ".aggaqqqqagga.", ".agggaaaaggga."],
+      sad: [K14, K14, ".acTecccceeca.", K14, ".aggcggggcgga.", ".agggaaaaggga.", ".aggaggggagga."],
+    },
   },
-};
-
-export const HER: CharacterDef = {
-  id: "her",
-  palette: {
-    ...shared,
-    h: "#9a4a32",
-    s: "#f8d5b8",
-    S: "#e7ad8e",
-    d: "#ef7aa3",
-    D: "#c9567c",
-    y: "#ffd34e",
-    o: "#b0324f",
-  },
-  base: [
-    "....kkkkkkkk....",
-    "...khhhhhhhhk...",
-    "..khhhhhhhhyyk..",
-    "..khhhhhhhhyyk..",
-    "..khhhhhhhhhhk..",
-    "..khhhhhhhhhhk..",
-    ".khsssssssssshk.",
-    ".khsssssssssshk.",
-    ".khsssssssssshk.",
-    ".khsssssssssshk.",
-    ".khsssssssssshk.",
-    ".khhkkkkkkkkhhk.",
-    ".khhhhkSSkhhhhk.",
-    ".khhhkddddkhhhk.",
-    ".khhkddddddkhhk.",
-    "..khkddddddkhk..",
-    "..kskddddddksk..",
-    "...kddddddddk...",
-    "..kddddddddddk..",
-    "..kDDDDDDDDDDk..",
-    "...kkkkkkkkkk...",
-    ".....ksk..ksk...",
-    ".....kok..kok...",
-    ".....kkk..kkk...",
-  ],
-  face: { x: 3, y: 6, patches: makeFaces("h") },
-  blink: { x: 3, y: 7, patch: makeBlink("h"), on: ["neutral", "surprised", "sad"] },
+  // con lentes no se le ven los ojos: en vez de parpadear, brillan
+  blink: { x: 0, y: 7, patch: ["adeweeeeweeeda"], on: ["neutral", "happy", "surprised", "sad"] },
   legs: {
     y: 21,
     frames: [
-      [".....ksk..ksk...", ".....kok..kok...", ".....kkk..kkk..."],
-      ["....ksk....ksk..", "....kok....kok..", "....kkk....kkk.."],
-      ["......kskksk....", "......kokkok....", "......kkkkkk...."],
+      [".alllllllllla.", ".allllaalllla.", ".allllaalllla.", ".ahhhhaahhhha.", ".aaaaa..aaaaa."],
+      [".alllllllllla.", ".allllaalllla.", "allllaa.allla.", "ahhhha..ahhha.", "aaaaa....aaaa."],
+      [".alllllllllla.", ".allllaalllla.", ".allla.aalllla", ".ahhha..ahhhha", ".aaaa....aaaaa"],
     ],
   },
 };
 
+// ------------------------------------------------------------------ ELLA
+// Pelo largo, encaje negro y la lengüita afuera.
+export const HER: CharacterDef = {
+  id: "her",
+  palette: {
+    a: "#1a1427", // contorno
+    b: "#241b19", // pelo
+    m: "#533932", // mechón
+    n: "#e9b894", // piel
+    p: "#e88d8d", // rubor
+    q: "#d2525e", // boca
+    r: "#f8a1c0", // lengüita
+    i: "#363041", // ropa
+    s: "#976865", // encaje
+    t: "#463c4d", // medias
+    L: "#ff5d7a", // corazones
+    T: "#7cc8ff", // lágrima
+  },
+  base: [
+    "..aaaaaaaaaa..",
+    ".abbbbbbbbbba.",
+    "abbbbbbbmbbbba",
+    "abbbbbbmmbbbba",
+    "abbbnnnnbbbbba",
+    "abbnnnnnnnnbba",
+    "abnnnnnnnnnnba",
+    "abnnannnnannba",
+    "abnnannnnannba",
+    "abnpnnnnnnpnba",
+    "abbnnnqqnnnbba",
+    "abbbnnnrnnbbba",
+    "abbbannnnabbba",
+    "abbaisiisiabba",
+    "abaisiisiisaba",
+    "abaiisiisiiaba",
+    "abasiisiisiaba",
+    ".anaisiisiiana",
+    ".aaaiiiiiiaaa.",
+    "..aiiiiiiiia..",
+    ".aiiiiiiiiiia.",
+    "..atttaattta..",
+    "..atttaattta..",
+    "..aiiiaaiiia..",
+    ".aiiiiaaiiiia.",
+    ".aaaaaa.aaaaaa",
+  ],
+  // parches de la cara: columnas 2-11, filas 7-11
+  face: {
+    x: 2,
+    y: 7,
+    patches: {
+      neutral: ["nnannnnann", "nnannnnann", "npnnnnnnpn", "bnnnqqnnnb", "bbnnnrnnbb"], // como el diseño
+      happy: ["nnannnnann", "nanannanan", "npnnnnnnpn", "bnnqqqqnnb", "bbnnnrnnbb"],
+      love: ["nLnLnnLnLn", "nnLnnnnLnn", "npnnnnnnpn", "bnnnqqnnnb", "bbnnnrnnbb"],
+      surprised: ["nnannnnann", "nnannnnann", "npnnnnnnpn", "bnnnqqnnnb", "bbnnqqnnbb"],
+      sad: ["nnannnnann", "nnannnnann", "npTnnnnnpn", "bnnnaannnb", "bbnannanbb"],
+    },
+  },
+  blink: { x: 2, y: 7, patch: ["nnnnnnnnnn", "nnannnnann"], on: ["neutral", "surprised", "sad"] },
+  legs: {
+    y: 21,
+    frames: [
+      ["..atttaattta..", "..atttaattta..", "..aiiiaaiiia..", ".aiiiiaaiiiia.", ".aaaaaa.aaaaaa"],
+      ["..atttaattta..", ".atttaa.attta.", ".aiiia..aiiia.", "aiiiia..aiiia.", "aaaaaa...aaaa."],
+      ["..atttaattta..", ".attta.aattta.", ".aiiia..aiiia.", ".aiiia..aiiiia", ".aaaa...aaaaaa"],
+    ],
+  },
+};
+
+// ------------------------------------------------------------------ LA PERRITA
+// Blanca y negra, con su moñito rosado.
 export const DOG: CharacterDef = {
   id: "dog",
   palette: {
-    k: "#2b1d2e",
-    w: "#fff4e0",
-    W: "#e8d2b0",
-    b: "#b07a4a",
-    e: "#2b1d2e",
-    n: "#2b1d2e",
-    t: "#f28b9b",
-    c: "#e0435a",
-    l: "#e0435a",
+    a: "#1a1427", // contorno
+    i: "#363041", // pelo oscuro
+    j: "#4e495d", // pelo oscuro luz
+    h: "#f0f2e9", // pelo blanco
+    e: "#0f1016", // ojos / nariz
+    w: "#fffeff", // brillo
+    k: "#c9c9d7", // cachetes
+    q: "#d2525e", // boca
+    r: "#f8a1c0", // lengua / centro del moño
+    u: "#e95989", // moñito
+    L: "#ff5d7a", // corazones
   },
   base: [
-    "........kk.kk.",
-    ".......kbbkbbk",
-    ".......kwwwwwk",
-    ".k....kwwwwewk",
-    "kwk...kwwwwwnk",
-    ".kwkkkkcccwwk.",
-    "..kwwwwwwwwk..",
-    "..kWwwwwwwWk..",
-    "..kwk....kwk..",
-    "..kkk....kkk..",
+    ".....aaaaaaaa.....",
+    "..auiiiihhiiia....",
+    ".aurujiihhiiiiaa..",
+    ".aiuiiihhhhiiiiia.",
+    ".aiiijihhhhijiiia.",
+    "aiiiiewihhiewiiiia",
+    "aiiiieeihhieeiiiia",
+    "aiiiihhhhhhhhiiiia",
+    "aiiihhhheehhhhiiia",
+    "aiiihkhhhhhhkhiiia",
+    "aiiiihhhqqhhhiiiia",
+    ".aiiihhhhhhhhiiia.",
+    ".aiiahhhhhhhhaiia.",
+    "..aahhhhhhhhhhaa..",
+    "..ahhahhhhhhahha..",
+    "..aaaaaaaaaaaaaa..",
   ],
+  // parches de las filas 5 a 11
   face: {
-    x: 7,
-    y: 3,
+    x: 0,
+    y: 5,
     patches: {
-      neutral: ["wwwwewk", "wwwwwnk", "cccwwk."],
-      happy: ["wwwwewk", "wwwwwnk", "cccwtk."],
-      love: ["wwwwlwk", "wwwwwnk", "cccwtk."],
-      surprised: ["wwwwewk", "wwwwwnk", "cccwkk."],
-      sad: ["wwwwewk", "wwwwwnk", "cccwwk."],
+      neutral: [K18, K18, K18, K18, K18, K18, K18], // como el diseño
+      happy: [K18, K18, K18, K18, K18, "aiiiihhqqqqhhiiiia", ".aiiihhhrrhhhiiia."],
+      love: ["aiiiiLLihhiLLiiiia", "aiiiiLLihhiLLiiiia", K18, K18, K18, "aiiiihhqqqqhhiiiia", ".aiiihhhrrhhhiiia."],
+      surprised: [K18, K18, K18, K18, K18, "aiiiihhhaahhhiiiia", ".aiiihhhaahhhiiia."],
+      sad: ["aiiiieeihhieeiiiia", "aiiiieeihhieeiiiia", K18, K18, K18, "aiiiihhhhhhhhiiiia", K18],
     },
   },
-  blink: { x: 11, y: 3, patch: ["W"], on: ["neutral", "happy", "surprised", "sad"] },
+  blink: { x: 0, y: 5, patch: ["aiiiiiiihhiiiiiiia", "aiiiieeihhieeiiiia"], on: ["neutral", "happy", "surprised", "sad"] },
   legs: {
-    y: 8,
+    y: 13,
     frames: [
-      ["..kwk....kwk..", "..kkk....kkk.."],
-      ["...kwk..kwk...", "...kkk..kkk..."],
-      ["..kwk....kwk..", "..kkk....kkk.."],
-    ],
-  },
-  tail: {
-    x: 0,
-    y: 3,
-    frames: [
-      [".k.", "kwk"],
-      ["k..", ".wk"],
+      ["..aahhhhhhhhhhaa..", "..ahhahhhhhhahha..", "..aaaaaaaaaaaaaa.."],
+      ["..aahhhhhhhhhhaa..", "...aahhhhhhhahha..", "....aaaaaaaaaaaa.."],
+      ["..aahhhhhhhhhhaa..", "..ahhahhhhhhhaa...", "..aaaaaaaaaaaa...."],
     ],
   },
 };

@@ -13,7 +13,7 @@ npm run build    # build de producción
 ## Qué hay
 
 - **Inicio** (`/`): cielo de atardecer animado, título "Nuestra Historia" y los tres personajes.
-  Toca a cada uno (o los botones Él / Ella / Perrito) para ver su ficha con todas sus expresiones.
+  Toca a cada uno (o los botones Él / Ella / La perrita) para ver su ficha con todas sus expresiones.
   Toca el cielo para estrellas fugaces, y el árbol, las flores y la farola.
 - **El camino** (`/historia`): caminas con ◀ ▶ (o con las flechas del teclado) por los recuerdos en orden de fecha.
   Cada recuerdo es un letrero ♥; al llegar pulsa **VER**. El fondo cambia según el escenario del recuerdo
@@ -25,7 +25,7 @@ npm run build    # build de producción
 
 | Qué | Archivo |
 | --- | --- |
-| Datos de él, ella y el perrito | `src/data/profiles.ts` |
+| Datos de él, ella y la perrita | `src/data/profiles.ts` |
 | Fecha de inicio (contador de días) | `src/data/profiles.ts` → `TOGETHER_SINCE` |
 | Recuerdos iniciales | `src/data/memories.ts` |
 | Diseño pixel art de los personajes | `src/game/sprites/couple.ts` |

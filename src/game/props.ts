@@ -23,6 +23,7 @@ const SIZES: Record<string, [number, number]> = {
   lamp: [8, 34],
   pine: [20, 34],
   campfire: [14, 14],
+  xmasTree: [16, 26],
 };
 
 export function makeProp(kind: string, x: number, seed: number): Prop {
@@ -201,6 +202,9 @@ export function drawProp(ctx: CanvasRenderingContext2D, p: Prop, v: View) {
       }
       break;
     }
+    case "xmasTree":
+      drawXmasTree(ctx, p, v, sx, gy, shake);
+      break;
     case "campfire": {
       const boost = active ? 1.6 : 1;
       rect(ctx, sx - 6, gy - 2, 12, 2, "#6b4226");
@@ -216,6 +220,43 @@ export function drawProp(ctx: CanvasRenderingContext2D, p: Prop, v: View) {
       ctx.globalAlpha = 1;
       break;
     }
+  }
+}
+
+const ORNAMENTS = ["#e0435a", "#7cc8ff", "#f7d870", "#ff8fb0", "#ffffff"];
+
+function drawXmasTree(ctx: CanvasRenderingContext2D, p: Prop, v: View, sx: number, gy: number, shake: number) {
+  rect(ctx, sx - 2, gy - 4, 4, 4, "#613f2d");
+  // tres pisos, como en el diseño
+  const tiers = [
+    { top: gy - 25, rows: 7, w0: 1 },
+    { top: gy - 19, rows: 8, w0: 2 },
+    { top: gy - 12, rows: 8, w0: 3 },
+  ];
+  tiers.forEach((t, k) => {
+    for (let y = 0; y < t.rows; y++) {
+      const w = t.w0 + Math.round(y * 0.75);
+      const x = sx - w + (k === 0 ? shake : 0);
+      rect(ctx, x, t.top + y, w * 2 + 1, 1, "#366b4b");
+      rect(ctx, x, t.top + y, 1, 1, "#2a5a3e");
+      rect(ctx, x + w * 2, t.top + y, 1, 1, "#2a5a3e");
+    }
+  });
+  // esferitas que titilan
+  const r = seeded(p.seed * 7 + 1);
+  for (let i = 0; i < 6; i++) {
+    const oy = gy - 22 + Math.round(r() * 17);
+    const spread = Math.max(1, Math.round((oy - (gy - 25)) * 0.55));
+    const ox = sx + Math.round((r() * 2 - 1) * spread);
+    const c = ORNAMENTS[(i + p.state.a) % ORNAMENTS.length];
+    const on = Math.sin(v.t * 3 + i * 2 + p.seed) > -0.6;
+    rect(ctx, ox, oy, 1, 1, on ? c : "#2a5a3e");
+  }
+  // estrella
+  rect(ctx, sx, gy - 27, 1, 1, "#f7d870");
+  if (Math.sin(v.t * 4 + p.seed) > 0) {
+    rect(ctx, sx - 1, gy - 26, 3, 1, "#f7d870");
+    rect(ctx, sx, gy - 28, 1, 1, "#fff6c8");
   }
 }
 
@@ -282,6 +323,17 @@ export function tapProp(p: Prop, parts: Particles, v: View) {
         parts.spawn("snow", p.x + (Math.random() - 0.5) * 18, gy - 30 + Math.random() * 22, {
           vy: 12 + Math.random() * 12,
           life: 1.8,
+          color: "#ffffff",
+        });
+      }
+      break;
+    case "xmasTree":
+      p.state.a++;
+      parts.sparkle(p.x, gy - 27, 8, "#f7d870");
+      for (let i = 0; i < 10; i++) {
+        parts.spawn("snow", p.x + (Math.random() - 0.5) * 14, gy - 24 + Math.random() * 20, {
+          vy: 10 + Math.random() * 10,
+          life: 1.6,
           color: "#ffffff",
         });
       }

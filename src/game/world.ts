@@ -279,7 +279,7 @@ export function updateParty(p: Party, dir: -1 | 0 | 1, dt: number, minX: number,
     p.facing = dir;
     p.x = Math.max(minX, Math.min(maxX, p.x + dir * SPEED * dt));
   }
-  const target = p.x - p.facing * 26;
+  const target = p.x - p.facing * 28;
   const diff = target - p.dogX;
   if (Math.abs(diff) > 1) {
     p.dogX += diff * Math.min(1, dt * 3.5);
@@ -289,18 +289,17 @@ export function updateParty(p: Party, dir: -1 | 0 | 1, dt: number, minX: number,
   }
 }
 
-const himX = (p: Party) => p.x - 16;
-const herX = (p: Party) => p.x;
+const himX = (p: Party) => p.x - 15;
+const herX = (p: Party) => p.x + 1;
 
 export function drawParty(ctx: CanvasRenderingContext2D, p: Party, v: View) {
   const hopT = p.dogHopUntil - v.t;
   const hop = hopT > 0 ? Math.round(Math.sin((1 - hopT / 0.5) * Math.PI) * 6) : 0;
-  const dogWalking = Math.abs(p.x - p.facing * 26 - p.dogX) > 2;
+  const dogWalking = Math.abs(p.x - p.facing * 28 - p.dogX) > 2;
   const back = p.dogFacing === 1;
   const drawDog = () =>
-    drawActor(ctx, DOG, p.dog, p.dogX - v.camX - 7, v.groundY, v.t, {
+    drawActor(ctx, DOG, p.dog, p.dogX - v.camX - 9, v.groundY, v.t, {
       walking: dogWalking,
-      flip: p.dogFacing === -1,
       hop,
     });
   if (back) drawDog();
@@ -311,9 +310,9 @@ export function drawParty(ctx: CanvasRenderingContext2D, p: Party, v: View) {
 
 export function partyHit(p: Party, v: View, wx: number, y: number): "him" | "her" | "dog" | null {
   const gy = v.groundY;
-  if (Math.abs(wx - p.dogX) <= 8 && y >= gy - 11 && y <= gy + 2) return "dog";
-  if (wx >= herX(p) + 1 && wx <= herX(p) + 15 && y >= gy - 24 && y <= gy + 1) return "her";
-  if (wx >= himX(p) + 1 && wx <= himX(p) + 15 && y >= gy - 24 && y <= gy + 1) return "him";
+  if (Math.abs(wx - p.dogX) <= 9 && y >= gy - 17 && y <= gy + 2) return "dog";
+  if (wx >= herX(p) && wx <= herX(p) + 14 && y >= gy - 26 && y <= gy + 1) return "her";
+  if (wx >= himX(p) && wx <= himX(p) + 14 && y >= gy - 26 && y <= gy + 1) return "him";
   return null;
 }
 
@@ -323,12 +322,12 @@ export function pokeActor(p: Party, who: "him" | "her" | "dog", parts: Particles
   if (who === "dog") {
     p.dogHopUntil = v.t + 0.5;
     setExpression(p.dog, "love", v.t);
-    parts.spawn("bubble", p.dogX + 6, gy - 20, { vy: -6, life: 1.2 });
+    parts.spawn("bubble", p.dogX + 8, gy - 22, { vy: -6, life: 1.2 });
     return;
   }
   const actor = who === "him" ? p.him : p.her;
   const options: Expression[] = ["happy", "love", "surprised"];
   setExpression(actor, options[Math.floor(Math.random() * options.length)], v.t);
-  const x = who === "him" ? himX(p) + 8 : herX(p) + 8;
-  parts.burstHearts(x, gy - 26, 4);
+  const x = who === "him" ? himX(p) + 7 : herX(p) + 7;
+  parts.burstHearts(x, gy - 28, 4);
 }

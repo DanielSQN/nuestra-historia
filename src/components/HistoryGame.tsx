@@ -26,7 +26,7 @@ import { AddMemoryModal } from "./AddMemoryModal";
 import { MemoryModal } from "./MemoryModal";
 import { ProfileModal } from "./ProfileModal";
 
-const WHO_TO_PROFILE = { him: "el", her: "ella", dog: "perrito" } as const;
+const WHO_TO_PROFILE = { him: "el", her: "ella", dog: "perrita" } as const;
 const TIP_KEY = "nuestra-historia:tip-seen";
 
 export function HistoryGame() {
@@ -177,7 +177,7 @@ export function HistoryGame() {
     // caminar hasta el nuevo recuerdo
     const idx = allMemories(next).findIndex((x) => x.id === m.id);
     s.current.party.x = START_X + idx * SPACING - 8;
-    s.current.party.dogX = s.current.party.x - 26;
+    s.current.party.dogX = s.current.party.x - 28;
   };
 
   const deleteMemory = (m: Memory) => {

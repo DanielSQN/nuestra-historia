@@ -1,4 +1,4 @@
-import { applyPatch, cachedCanvas, gridCanvas, replaceChar, type Grid, type Palette } from "../pixel";
+import { applyPatch, cachedCanvas, gridCanvas, type Grid, type Palette } from "../pixel";
 
 export type Expression = "neutral" | "happy" | "love" | "surprised" | "sad";
 
@@ -16,7 +16,7 @@ export const EXPRESSIONS: { id: Expression; label: string }[] = [
  *  - face: parches por expresión que se pegan en (x, y)
  *  - blink: parche de ojos cerrados (para parpadear)
  *  - legs: frames de piernas [quieto, pasoA, pasoB]
- *  - tail: (opcional) animación secundaria, p.ej. la cola del perrito
+ *  - tail: (opcional) animación secundaria (p.ej. una cola)
  *
  * Cuando lleguen los diseños definitivos solo hay que cambiar estas
  * matrices; el motor del juego no cambia.
@@ -55,26 +55,4 @@ export function characterFrame(def: CharacterDef, opts: PoseOptions = {}): HTMLC
   grid = applyPatch(grid, 0, def.legs.y, def.legs.frames[legFrame]);
   if (def.tail) grid = applyPatch(grid, def.tail.x, def.tail.y, def.tail.frames[tailFrame]);
   return gridCanvas(key, grid, def.palette);
-}
-
-/** Caras chibi compartidas (10x5). "|" = lateral (piel en él, pelo en ella). */
-const FACE_TEMPLATES: Record<Expression, Grid> = {
-  neutral: ["hssssssssh", "|sesssses|", "|sesssses|", "|rssssssr|", "|sssmmsss|"],
-  happy: ["hssssssssh", "|sesssses|", "|esessese|", "|rssssssr|", "|ssmmmmss|"],
-  love: ["hssssssssh", "|lslsslsl|", "|slssssls|", "|rssssssr|", "|ssmmmmss|"],
-  surprised: ["hssssssssh", "|sesssses|", "|sesssses|", "|rssmmssr|", "|sssmmsss|"],
-  sad: ["hssssssssh", "|sesssses|", "|sesssses|", "|stsmmsss|", "|ssmssmss|"],
-};
-const BLINK_TEMPLATE: Grid = ["|ssssssss|", "|eessssee|"];
-
-export function makeFaces(side: string): Record<Expression, Grid> {
-  const out = {} as Record<Expression, Grid>;
-  (Object.keys(FACE_TEMPLATES) as Expression[]).forEach((k) => {
-    out[k] = replaceChar(FACE_TEMPLATES[k], "|", side);
-  });
-  return out;
-}
-
-export function makeBlink(side: string): Grid {
-  return replaceChar(BLINK_TEMPLATE, "|", side);
 }

@@ -49,7 +49,7 @@ export const SEED_MEMORIES: Memory[] = [
     title: "Aventura en la montaña",
     date: "2023-12-02",
     place: "La montaña",
-    description: "Frío, chocolate caliente y una fogata. ¡Y el perrito en la nieve!",
+    description: "Frío, chocolate caliente y una fogata. ¡Y la perrita en la nieve!",
     scene: "montana",
     mood: "happy",
   },

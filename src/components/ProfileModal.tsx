@@ -6,21 +6,20 @@ import { EXPRESSIONS, type Expression } from "@/game/sprites/character";
 import { Modal } from "./Modal";
 import { PixelPortrait, type Who } from "./PixelPortrait";
 
-const WHO: Record<ProfileId, Who> = { el: "him", ella: "her", perrito: "dog" };
+const WHO: Record<ProfileId, Who> = { el: "him", ella: "her", perrita: "dog" };
 
 export function ProfileModal({ id, onClose }: { id: ProfileId; onClose: () => void }) {
   const profile = PROFILES[id];
   const [expr, setExpr] = useState<Expression>(profile.favoriteExpression);
   const who = WHO[id];
-  const exprs = who === "dog" ? EXPRESSIONS.filter((e) => e.id !== "sad") : EXPRESSIONS;
 
   return (
     <Modal title={profile.name} onClose={onClose} accent={id === "el" ? "blue" : id === "ella" ? "pink" : "gold"}>
       <div className="profile">
         <div className="profile-portrait">
-          <PixelPortrait who={who} expression={expr} scale={who === "dog" ? 7 : 6} />
+          <PixelPortrait who={who} expression={expr} scale={who === "dog" ? 8 : 7} />
           <div className="expr-picker" role="group" aria-label="Expresiones">
-            {exprs.map((e) => (
+            {EXPRESSIONS.map((e) => (
               <button
                 key={e.id}
                 className={`pixel-btn tiny ${expr === e.id ? "active" : ""}`}

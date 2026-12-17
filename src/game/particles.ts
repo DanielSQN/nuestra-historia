@@ -153,7 +153,7 @@ export class Particles {
           break;
         }
         case "bubble": {
-          // globito con corazón (para el perrito)
+          // globito con corazón (para la perrita)
           rect(ctx, x - 4, y - 4, 9, 7, "#ffffff");
           rect(ctx, x - 3, y - 5, 7, 1, "#ffffff");
           rect(ctx, x - 3, y + 3, 7, 1, "#ffffff");
