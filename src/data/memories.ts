@@ -53,4 +53,13 @@ export const SEED_MEMORIES: Memory[] = [
     scene: "montana",
     mood: "happy",
   },
+  {
+    id: "seed-5",
+    title: "Nuestra primera Navidad",
+    date: "2023-12-24",
+    place: "En casa",
+    description: "Luces, regalos y la perrita con su moñito navideño. Cuenta cómo la pasaron.",
+    scene: "navidad",
+    mood: "love",
+  },
 ];

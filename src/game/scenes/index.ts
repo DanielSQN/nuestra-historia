@@ -1,7 +1,7 @@
 import { disc, ellipse, rect, seeded, skyBands } from "../pixel";
 import type { Particles } from "../particles";
 
-export type SceneId = "parque" | "playa" | "ciudad" | "montana";
+export type SceneId = "parque" | "playa" | "ciudad" | "montana" | "navidad";
 
 export interface View {
   W: number;
@@ -32,6 +32,7 @@ export const SCENE_LIST: { id: SceneId; name: string }[] = [
   { id: "playa", name: "Playa" },
   { id: "ciudad", name: "Ciudad" },
   { id: "montana", name: "Montaña" },
+  { id: "navidad", name: "Navidad" },
 ];
 
 const wrap = (v: number, m: number) => ((v % m) + m) % m;
@@ -319,4 +320,86 @@ const montana: SceneDef = {
   },
 };
 
-export const SCENES: Record<SceneId, SceneDef> = { parque, playa, ciudad, montana };
+// ---------------------------------------------------------------- NAVIDAD
+// Ciudad de noche nevando, como el diseño del inicio.
+const navidad: SceneDef = {
+  id: "navidad",
+  name: "Navidad",
+  props: ["xmasTree", "gifts", "snowman", "xmasTree"],
+  backdrop(ctx, v) {
+    const { W, H, t } = v;
+    const top = v.groundY - 6;
+    skyBands(ctx, W, H, ["#161f44", "#1a264b", "#1c2852", "#1f2a59"], top);
+    stars(ctx, v, 35, top * 0.45);
+    // edificios con ventanas encendidas (parallax)
+    const layers = [
+      { col: "#1f2a59", bw: 20, minH: 34, maxH: 74, seed: 2, win: "#c9a85a", par: 0.15 },
+      { col: "#263068", bw: 17, minH: 20, maxH: 56, seed: 7, win: "#f7d870", par: 0.3 },
+    ];
+    for (const L of layers) {
+      const off = v.camX * L.par;
+      const first = Math.floor(off / L.bw) - 1;
+      for (let i = first; i < first + Math.ceil(W / L.bw) + 3; i++) {
+        const r = seeded(i * 29 + L.seed);
+        const w = L.bw - 1 - Math.round(r() * 4);
+        const h = L.minH + Math.round(r() * (L.maxH - L.minH));
+        const x = Math.round(i * L.bw - off);
+        rect(ctx, x, top - h, w, h, L.col);
+        for (let wy = top - h + 3; wy < top - 4; wy += 5) {
+          for (let wx = x + 2; wx < x + w - 2; wx += 4) {
+            const on = r() > 0.45;
+            const flick = Math.sin(t * 0.7 + wx * 3.1 + wy) > 0.97;
+            if (on !== flick) rect(ctx, wx, wy, 1, 2, L.win);
+          }
+        }
+      }
+    }
+    // guirnalda de luces colgando sobre el camino
+    const gOff = v.camX * 0.6;
+    const span = 48;
+    const gy0 = Math.round(top - 46);
+    const bulbs = ["#e0435a", "#7cc8ff", "#f7d870", "#7fd174", "#ff8fb0"];
+    for (let x = 0; x < W; x++) {
+      const wx = x + gOff;
+      const k = wrap(wx, span) / span;
+      const y = gy0 + Math.round(Math.sin(k * Math.PI) * 8);
+      rect(ctx, x, y, 1, 1, "#141a38");
+      const bi = Math.floor(wx);
+      if (wrap(bi, 6) === 0) {
+        const n = Math.floor(bi / 6);
+        const on = Math.sin(t * 3 + n * 1.7) > -0.3;
+        rect(ctx, x, y + 1, 1, 2, on ? bulbs[wrap(n, bulbs.length)] : "#2a2f55");
+      }
+    }
+    // nieve cayendo
+    for (let i = 0; i < 45; i++) {
+      const r = seeded(i + 300);
+      const x = Math.round(wrap(r() * W + Math.sin(t * 0.8 + i) * 4 - v.camX * 0.4, W));
+      const y = Math.round(wrap(r() * H + t * (8 + r() * 10), top));
+      rect(ctx, x, y, 1, 1, "#ffffff");
+    }
+  },
+  ground(ctx, v, x0, x1) {
+    const top = v.groundY - 6;
+    rect(ctx, x0, top, x1 - x0, v.H - top, "#e9eefa");
+    rect(ctx, x0, top, x1 - x0, 1, "#ffffff");
+    for (let x = Math.floor(x0); x < x1; x++) {
+      const wx = Math.round(x + v.camX);
+      if (wrap(wx, 8) < 4) rect(ctx, x, top + 3, 1, 1, "#cfd8ea");
+      if (wrap(wx * 13, 29) === 0) rect(ctx, x, v.groundY + 10 + wrap(wx, 4) * 6, 3, 1, "#d8e0f0");
+    }
+  },
+  skyTap(p, wx, y) {
+    shootingStar(p, wx, y);
+    for (let i = 0; i < 10; i++) {
+      p.spawn("snow", wx + (Math.random() - 0.5) * 16, y + (Math.random() - 0.5) * 8, {
+        vy: 8 + Math.random() * 10,
+        vx: (Math.random() - 0.5) * 10,
+        life: 2.5,
+        color: "#ffffff",
+      });
+    }
+  },
+};
+
+export const SCENES: Record<SceneId, SceneDef> = { parque, playa, ciudad, montana, navidad };

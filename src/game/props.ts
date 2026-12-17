@@ -24,6 +24,8 @@ const SIZES: Record<string, [number, number]> = {
   pine: [20, 34],
   campfire: [14, 14],
   xmasTree: [16, 26],
+  snowman: [14, 26],
+  gifts: [20, 12],
 };
 
 export function makeProp(kind: string, x: number, seed: number): Prop {
@@ -205,6 +207,61 @@ export function drawProp(ctx: CanvasRenderingContext2D, p: Prop, v: View) {
     case "xmasTree":
       drawXmasTree(ctx, p, v, sx, gy, shake);
       break;
+    case "snowman": {
+      const hop = active ? Math.round(Math.sin((p.state.until - v.t) * Math.PI * 2) * 4) : 0;
+      disc(ctx, sx, gy - 6, 6, "#cfd8ea");
+      disc(ctx, sx, gy - 6, 5, "#ffffff");
+      disc(ctx, sx, gy - 15, 4, "#cfd8ea");
+      disc(ctx, sx, gy - 15, 3, "#ffffff");
+      disc(ctx, sx, gy - 21, 3, "#ffffff");
+      // botones y bufanda
+      rect(ctx, sx, gy - 16, 1, 1, "#2b1d2e");
+      rect(ctx, sx, gy - 13, 1, 1, "#2b1d2e");
+      const scarf = ["#e0435a", "#7cc8ff", "#ff8fb0", "#7fd174"][p.state.a % 4];
+      rect(ctx, sx - 3, gy - 19, 7, 1, scarf);
+      rect(ctx, sx + 2, gy - 18, 1, 3, scarf);
+      // cara
+      rect(ctx, sx - 1, gy - 22, 1, 1, "#2b1d2e");
+      rect(ctx, sx + 1, gy - 22, 1, 1, "#2b1d2e");
+      rect(ctx, sx, gy - 21, 2, 1, "#ff8a3a");
+      // brazos de ramita
+      rect(ctx, sx - 7, gy - 16, 3, 1, "#6b4226");
+      rect(ctx, sx - 8, gy - 17, 1, 1, "#6b4226");
+      rect(ctx, sx + 5, gy - 16, 3, 1, "#6b4226");
+      rect(ctx, sx + 8, gy - 17, 1, 1, "#6b4226");
+      // sombrero (salta al tocarlo)
+      rect(ctx, sx - 3, gy - 25 - hop, 7, 1, "#1a1427");
+      rect(ctx, sx - 2, gy - 29 - hop, 5, 4, "#1a1427");
+      rect(ctx, sx - 2, gy - 26 - hop, 5, 1, "#e0435a");
+      break;
+    }
+    case "gifts": {
+      const sets = [
+        ["#e0435a", "#f7d870"],
+        ["#4a7bd1", "#ffffff"],
+        ["#3fbf8a", "#e0435a"],
+        ["#b58cff", "#f7d870"],
+      ];
+      const boxes = [
+        { dx: -8, w: 8, h: 7 },
+        { dx: 0, w: 7, h: 10 },
+        { dx: 6, w: 6, h: 5 },
+      ];
+      boxes.forEach((b, k) => {
+        const [c, rib] = sets[(k + p.state.a) % sets.length];
+        const x = sx + b.dx;
+        const lid = active && k === 1 ? 3 : 0;
+        rect(ctx, x, gy - b.h, b.w, b.h, c);
+        rect(ctx, x, gy - b.h, 1, b.h, "#00000033");
+        rect(ctx, x + Math.floor(b.w / 2), gy - b.h, 1, b.h, rib);
+        // tapa
+        rect(ctx, x - 1, gy - b.h - 2 - lid, b.w + 2, 2, c);
+        rect(ctx, x + Math.floor(b.w / 2), gy - b.h - 2 - lid, 1, 2, rib);
+        rect(ctx, x + Math.floor(b.w / 2) - 1, gy - b.h - 3 - lid, 1, 1, rib);
+        rect(ctx, x + Math.floor(b.w / 2) + 1, gy - b.h - 3 - lid, 1, 1, rib);
+      });
+      break;
+    }
     case "campfire": {
       const boost = active ? 1.6 : 1;
       rect(ctx, sx - 6, gy - 2, 12, 2, "#6b4226");
@@ -326,6 +383,26 @@ export function tapProp(p: Prop, parts: Particles, v: View) {
           color: "#ffffff",
         });
       }
+      break;
+    case "snowman":
+      p.state.until = v.t + 0.5;
+      p.state.a++;
+      parts.burstHearts(p.x, gy - 28, 3);
+      for (let i = 0; i < 8; i++) {
+        parts.spawn("snow", p.x + (Math.random() - 0.5) * 12, gy - 4, {
+          vx: (Math.random() - 0.5) * 30,
+          vy: -15 - Math.random() * 15,
+          gravity: 60,
+          life: 1.2,
+          color: "#ffffff",
+        });
+      }
+      break;
+    case "gifts":
+      p.state.until = v.t + 0.8;
+      p.state.a++;
+      parts.sparkle(p.x + 3, gy - 14, 8, "#f7d870");
+      parts.burstHearts(p.x + 3, gy - 14, 5);
       break;
     case "xmasTree":
       p.state.a++;

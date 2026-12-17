@@ -5,65 +5,14 @@ import { useRouter } from "next/navigation";
 import type { ProfileId } from "@/data/profiles";
 import { PROFILES } from "@/data/profiles";
 import { Particles } from "@/game/particles";
-import { blit, gridCanvas, rect, seeded, skyBands } from "@/game/pixel";
+import { blit, gridCanvas } from "@/game/pixel";
 import { drawProp, makeProp, propHit, tapProp, type Prop } from "@/game/props";
-import { shootingStar, type View } from "@/game/scenes";
+import { SCENES, shootingStar, type View } from "@/game/scenes";
 import { drawParty, makeParty, partyHit, pokeActor, updateParty } from "@/game/world";
 import { useLoop, usePixelCanvas } from "@/lib/usePixelCanvas";
 import { ProfileModal } from "./ProfileModal";
 
 const WHO_TO_PROFILE = { him: "el", her: "ella", dog: "perrita" } as const;
-
-/** Fondo del inicio, inspirado en el diseño: ciudad de noche nevando. */
-function homeBackdrop(ctx: CanvasRenderingContext2D, v: View) {
-  const { W, H, t } = v;
-  const top = v.groundY - 6;
-  skyBands(ctx, W, H, ["#161f44", "#1a264b", "#1c2852", "#1f2a59"], top);
-  // estrellas
-  const r = seeded(11);
-  for (let i = 0; i < 40; i++) {
-    const x = Math.round(r() * W);
-    const y = Math.round(r() * (top * 0.6));
-    const tw = Math.sin(t * (1 + r() * 2.5) + i * 1.3);
-    if (tw > 0.85) {
-      rect(ctx, x - 1, y, 3, 1, "#fff6c8");
-      rect(ctx, x, y - 1, 1, 3, "#fff6c8");
-    } else if (tw > -0.2) rect(ctx, x, y, 1, 1, "#ffffff");
-  }
-  // edificios con ventanas encendidas
-  const layers = [
-    { col: "#1f2a59", bw: 15, minH: 30, maxH: 70, seed: 2, win: "#c9a85a" },
-    { col: "#263068", bw: 13, minH: 18, maxH: 54, seed: 7, win: "#f7d870" },
-  ];
-  for (const L of layers) {
-    for (let i = 0, x = -4; x < W; i++) {
-      const rr = seeded(i * 29 + L.seed);
-      const w = L.bw + Math.round(rr() * 8);
-      const h = L.minH + Math.round(rr() * (L.maxH - L.minH));
-      rect(ctx, x, top - h, w - 2, h, L.col);
-      for (let wy = top - h + 3; wy < top - 4; wy += 5) {
-        for (let wx = x + 2; wx < x + w - 4; wx += 4) {
-          const on = rr() > 0.45;
-          const flick = Math.sin(t * 0.7 + wx * 3.1 + wy) > 0.97;
-          if (on !== flick) rect(ctx, wx, wy, 1, 2, L.win);
-        }
-      }
-      x += w;
-    }
-  }
-  // nieve cayendo
-  for (let i = 0; i < 45; i++) {
-    const rr = seeded(i + 300);
-    const x = Math.round((((rr() * W + Math.sin(t * 0.8 + i) * 4) % W) + W) % W);
-    const y = Math.round((rr() * H + t * (8 + rr() * 10)) % top);
-    rect(ctx, x, y, 1, 1, "#ffffff");
-  }
-  // suelo nevado
-  rect(ctx, 0, top, W, H - top, "#e9eefa");
-  rect(ctx, 0, top, W, 1, "#ffffff");
-  for (let x = 2; x < W; x += 8) rect(ctx, x, top + 3, 4, 1, "#cfd8ea");
-  for (let x = 0; x < W; x++) if ((x * 13) % 29 === 0) rect(ctx, x, v.groundY + 10 + (x % 4) * 6, 3, 1, "#d8e0f0");
-}
 
 const FLOAT_HEART = [".pp.pp.", "pwppppp", "ppppppp", ".ppppp.", "..ppp..", "...p..."];
 
@@ -121,7 +70,8 @@ export function HomeScreen() {
     }
     s.parts.update(dt);
 
-    homeBackdrop(ctx, v);
+    SCENES.navidad.backdrop(ctx, v);
+    SCENES.navidad.ground(ctx, v, 0, v.W);
     for (const p of s.props) drawProp(ctx, p, v);
     drawParty(ctx, s.party, v);
     // corazón flotando sobre la pareja

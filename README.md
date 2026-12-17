@@ -17,8 +17,8 @@ npm run build    # build de producción
   Toca el cielo para estrellas fugaces, y el árbol, las flores y la farola.
 - **El camino** (`/historia`): caminas con ◀ ▶ (o con las flechas del teclado) por los recuerdos en orden de fecha.
   Cada recuerdo es un letrero ♥; al llegar pulsa **VER**. El fondo cambia según el escenario del recuerdo
-  (parque, playa, ciudad, montaña) y todo se puede tocar: árboles, flores, palmeras, sombrillas, conchas,
-  ventanas, farolas, pinos, la fogata, el mar y el cielo. Un toque a un personaje = reacción, doble toque = su ficha.
+  (parque, playa, ciudad, montaña, navidad) y todo se puede tocar: árboles, flores, palmeras, sombrillas, conchas,
+  ventanas, farolas, pinos, la fogata, arbolitos de Navidad, el muñeco de nieve, los regalos, el mar y el cielo. Un toque a un personaje = reacción, doble toque = su ficha.
 - **+ Nuevo**: agrega recuerdos (se guardan en el navegador de este dispositivo).
 
 ## Dónde editar
