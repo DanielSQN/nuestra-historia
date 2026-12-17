@@ -1,8 +1,12 @@
 """Genera los sprites pixel art de nuestra historia.
 
+Estilo: chibi de cabeza grande, contorno oscuro de 1 px, colores planos,
+ojitos de 1x2 px y rubor, como en la referencia de la escena navideña.
+
 Uso:  python3 pixel-art/generar.py
 Crea los PNG dentro de pixel-art/ (sprites sueltos y la escena juntos).
 """
+import random
 from pathlib import Path
 from PIL import Image
 
@@ -10,180 +14,129 @@ OUT = Path(__file__).parent
 
 PALETA = {
     ".": None,
-    "K": (22, 18, 24),      # contorno / negro profundo
-    "k": (40, 34, 44),      # ropa negra
-    "g": (70, 62, 76),      # brillo de ropa negra
-    "L": (92, 70, 78),      # encaje (piel que se ve a través)
-    # piel de ella
-    "S": (238, 192, 160),
-    "s": (208, 152, 122),
-    "r": (240, 150, 150),   # rubor
-    "R": (232, 96, 120),    # lengüita
-    # piel de él
-    "T": (204, 146, 110),
-    "t": (168, 112, 82),
+    "K": (27, 20, 38),      # contorno
+    # ropa negra (más clara que el contorno para que se lea)
+    "k": (52, 48, 66),
+    "g": (78, 72, 96),      # brillo de la ropa negra
+    "j": (40, 38, 56),      # pantalón
+    "L": (150, 104, 104),   # encaje: piel que se asoma
+    # piel
+    "S": (232, 184, 148),
+    "s": (204, 150, 116),
+    "T": (214, 160, 120),
+    "t": (184, 128, 92),
+    "r": (232, 140, 140),   # rubor
+    "R": (210, 80, 96),     # boca / lengüita
     # pelo
-    "H": (36, 24, 22),      # pelo de ella
-    "h": (78, 52, 46),      # brillo del pelo de ella
-    "D": (24, 20, 20),      # pelo de él
-    "B": (70, 48, 40),      # barba
+    "H": (44, 30, 30),
+    "h": (84, 56, 50),
+    "D": (36, 26, 24),
+    "B": (66, 44, 36),      # barba
     # lentes
-    "G": (12, 12, 16),
-    "w": (130, 150, 180),   # reflejo de lentes
+    "G": (16, 14, 22),
+    "w": (120, 150, 196),
     # varios
-    "W": (246, 246, 242),   # blanco
-    "V": (200, 200, 212),   # sombra de blanco
-    "E": (18, 14, 20),      # ojos
-    "e": (255, 255, 255),   # brillo de ojos
-    "M": (120, 50, 56),     # boca
-    "Y": (196, 198, 210),   # plata (hebilla, celular)
-    "y": (150, 152, 168),
-    "P": (58, 50, 62),      # medias
-    "p": (84, 74, 88),      # brillo de medias
+    "E": (27, 20, 38),      # ojos
+    "W": (240, 240, 236),
+    "V": (196, 198, 212),
+    "Y": (198, 200, 214),   # hebilla / celular
+    "P": (70, 60, 78),      # medias
     # perrita
-    "N": (34, 30, 36),      # pelaje negro
-    "n": (88, 82, 94),      # brillo pelaje negro
-    "F": (244, 242, 240),   # pelaje blanco
-    "f": (196, 192, 196),   # pelaje gris / canas
-    "O": (16, 12, 14),      # nariz / ojos perrita
-    "o": (110, 120, 140),   # brillo ojos perrita
-    "Q": (236, 92, 140),    # moño rosado
-    "q": (250, 160, 196),
+    "N": (58, 52, 70),      # pelaje negro
+    "n": (84, 78, 98),
+    "F": (242, 240, 236),   # pelaje blanco
+    "f": (200, 196, 204),   # canas
+    "O": (12, 10, 16),      # ojos y nariz
+    "e": (255, 255, 255),
+    "Q": (232, 88, 136),    # moño
+    "q": (248, 160, 192),
 }
 
-ELLA = """
-..........HHHHHH..........
-........HHHHHHHHHH........
-.......HHHhHHHHHHHH.......
-......HHHhhHHHHHHHHH......
-.S.S..HHhhHHHHHHHHHHH.....
-.S.S.HHhHHHHHHHSSHHHH.....
-.SSS.HHHHHSSSSSSSSSHH.....
-SSSSsHHHSSSSSSSSSSSSHH....
-.SSs.HHHSSEESSSSEESSHH....
-..Ss.HHHSSEeSSSSEeSSHH.KK.
-..Ss.HHHSrrSSSSSSrrSHHKYYK
-..kk.HHHSSSSSMMSSSSSHHKYyK
-..kk.HHHHSSSSRRSSSSHHHKYYK
-..kL.HHHHHSSSSSSSSHHHHKYYK
-..kkkHHHHHHSSSSSSHHHHHKYYK
-...kLkHHHHkkssskkkHHHSSKK.
-....kkHHHkkkkkkkkkkHkSSS..
-.....kHHkLkkLkkLkkLkkSs...
-.....HHHkkkLkkLkkLkkLk....
-.....HHHkLkkLkkLkkLkkk....
-.....HHHkkkLkkLkkLkkLk....
-.....HH.kLkkLkkLkkLkkk....
-......H.kkkLkkLkkLkkLk....
-........kLkkLkkLkkLkkk....
-........kkkLkkLkkLkkLk....
-........kLkkLkkLkkLkkk....
-........kkkkkkkkkkkkkk....
-........kkkkkkkkkkkkkk....
-.......kkkkkkkkkkkkkkkk...
-.......kkgkkkkkkkkkkkkk...
-.......kkgkkkkkkkkkkkkk...
-.......kkkkkkkkkkkkPkkk...
-........PPpP....PPPPP.....
-........PPpP....PPpPP.....
-........PPpP....PPpP......
-........PPpP....PPpP......
-........PPpP....PPpP......
-........PPpP....PPpP......
-.......KkkkK...KkkkK......
-.......KkgkK...KkgkK......
-......KkkkkK..KkkkkK......
-......KkkkkkK.KkkkkkK.....
-......KKKKKKK.KKKKKKK.....
+EL = """
+...KKKKKKKKKK...
+..KDDDDDDDDDDK..
+..KDDDDDDDDDDK..
+..KDDDDDDDDDDK..
+..KDTDDTTDTTDK..
+.KtTTTTTTTTTTtK.
+.KtGGGGTTGGGGtK.
+.KtGwGGGGwGGGtK.
+..KTGGTTTTGGTK..
+..KTTTTttTTTTK..
+..KBBTBBBBTBBK..
+..KBBWWWWWWBBK..
+..KBBBBBBBBBBK..
+...KBBBBBBBBK...
+....KKkkkkKK....
+..KKkkkkkkkkKK..
+.KkkkkkkkkkkkkK.
+.KkgkkkkkkkkgkK.
+.KkgkkkkkkkkgkK.
+.KTKkkkkkkkkKTK.
+..KKKKKYYKKKKK..
+..KjjjjjjjjjjK..
+..KjjjjKKjjjjK..
+..KjjjjKKjjjjK..
+..KWWWWKKWWWWK..
+..KKKKK..KKKKK..
 """
 
-EL = """
-......................T.T.
-......................T.T.
-......................TTTT
-.........DDDDDD.......TTTt
-.......DDDDDDDDDD......TT.
-......DDDDDDDDDDDD.....kk.
-......DDDDDDDDDDDD.....kk.
-......DDTTTTTTTTDD.....kk.
-......DTTTTTTTTTTD....kk..
-......TGGGGTTGGGGT....kk..
-.....TGGwGGGGGwGGGT..kk...
-.....TGGGGGTTGGGGGT..kk...
-......TGGGTTTTGGGTt.kk....
-......TTTTTTtTTTTTt.kk....
-......TTTBBBBBBTTTt.kk....
-......BTTBWWWWBTTBkkk.....
-.......BTTMMMMTTBkkk......
-.......BBTBBBBTBBkk.......
-........BBBBBBBBkkk.......
-.........kkkkkkkkk........
-.......kkkkkkkkkkkk.......
-......kkkkkkkkkkkkk.......
-.....kkkgkkkkkkkkkk.......
-.....kkkgkkkkkkkkkk.......
-.....kkkgkkkkkkkkkk.......
-.....kkkgkkkkkkkkkk.......
-.....kkkgkkkkkkkkkk.......
-.....kkkgkkkkkkkkkk.......
-.....kkkgkkkkkkkkkk.......
-.....TTkKKKKKYYKKKK.......
-.....TtkkkkkkYYkkkk.......
-......kkkkkkkkkkkkk.......
-......kkkkkkkkkkkkk.......
-......kkgkkkk.kkkgkk......
-......kkgkkkk.kkkgkk......
-......kkgkkkk.kkkgkk......
-......kkgkkkk.kkkgkk......
-......kkgkkkk.kkkgkk......
-......kkgkkkk.kkkgkk......
-......kkgkkkk.kkkgkk......
-.....kkkgkkkk.kkkgkkk.....
-.....kkkkkkkk.kkkkkkk.....
-....KWWWWWWWK.KWWWWWWWK...
-....KWWWWWWWK.KWWWWWWWK...
-....KVVVVVVVK.KVVVVVVVK...
-.....KKKKKKK...KKKKKKK....
+ELLA = """
+...KKKKKKKKKK...
+..KHHHHHHHHHHK..
+.KHHHHHHHhHHHHK.
+.KHHHHHHhhHHHHK.
+.KHHHSSSSHHHHHK.
+.KHHSSSSSSSSHHK.
+.KHSSSSSSSSSSHK.
+.KHSSESSSSESSHK.
+.KHSSESSSSESSHK.
+.KHSrSSSSSSrSHK.
+.KHHSSSRRSSSHHK.
+.KHHHSSSqSSHHHK.
+.KHHHKSSSSKHHHK.
+.KHHKkLkkLkKHHK.
+.KHKkLkkLkkLKHK.
+.KHKkkLkkLkkKHK.
+.KHKLkkLkkLkKHK.
+..KSKkLkkLkkKSK.
+..KKKkkkkkkKKK..
+...KkkkkkkkkK...
+..KkkkgkkkkkkK..
+...KPPPKKPPPK...
+...KPPPKKPPPK...
+...KkkkKKkkkK...
+..KkkkkKKkkkkK..
+..KKKKKK.KKKKKK.
 """
 
 PERRITA = """
-.......NNNNNNNNNN.......
-.....NNNNNNFFNNNNNNN....
-...qQqNNNNNFFFNNNNNNN...
-..QqQNNNNNFFFFFNNNNNNN..
-..qQqNnNNNFFFFFNNNNnNN..
-.NNNNNNNNFFFFFFFNNNNNNN.
-.NNNNNNNNFFFFFFFNNNNNNN.
-NNNnnOOOnnfFFFfnnOOOnnNN
-NNnnOeOOOnfFFFfnOeOOOnnN
-NNnnOOOOOnffFffnOOOOOnnN
-NNNnFOOOFnfOOOfnFOOOFnNN
-NNNNNNNFffOOOOOffFNNNNNN
-NNNNNNFFfffOOOfffFFNNNNN
-NNNNNFFfffffOfffffFFNNNN
-.NNNNFFfffffffffffFFNNN.
-.NNNNFFFffffMMffffFFNNN.
-..NNNNFFFFffffffFFFFNN..
-..NNNNFFFFFFFFFFFFFFNN..
-...NNNFFFFFFFFFFFFFFN...
-...NNFFFFFFFFFFFFFFFFN..
-..NNFFFFFFFFFFFFFFFFFFN.
-..NFFFFFFFFFFFFFFFFFFFF.
-..FFFFFFFFFFFFFFFFFFFFF.
-..FFFfFFFFFFFFFFFFFfFFF.
-..FFFFFFF.......FFFFFFF.
+.....KKKKKKKK.....
+..KQKNNNFFNNNK....
+.KQqQNNNFFNNNNKK..
+.KNQNNNFFFFNNNNNK.
+.KNNNnNFFFFNnNNNK.
+KNNNNOeNFFNOeNNNNK
+KNNNNOONFFNOONNNNK
+KNNNNFFFFFFFFNNNNK
+KNNNFFFFOOFFFFNNNK
+KNNNFfFFFFFFfFNNNK
+KNNNNFFFRRFFFNNNNK
+.KNNNFFFFFFFFNNNK.
+.KNNKFFFFFFFFKNNK.
+..KKFFFFFFFFFFKK..
+..KFFKFFFFFFKFFK..
+..KKKKKKKKKKKKKK..
 """
 
 
 def sprite(texto):
-    filas = [f for f in texto.strip("\n").split("\n")]
-    ancho = max(len(f) for f in filas)
-    img = Image.new("RGBA", (ancho, len(filas)), (0, 0, 0, 0))
+    filas = texto.strip("\n").split("\n")
+    img = Image.new("RGBA", (max(map(len, filas)), len(filas)), (0, 0, 0, 0))
     for y, fila in enumerate(filas):
         for x, c in enumerate(fila):
-            color = PALETA[c]
-            if color:
-                img.putpixel((x, y), color + (255,))
+            if PALETA[c]:
+                img.putpixel((x, y), PALETA[c] + (255,))
     return img
 
 
@@ -191,36 +144,76 @@ def escalar(img, factor):
     return img.resize((img.width * factor, img.height * factor), Image.NEAREST)
 
 
+W, H = 120, 48
+SUELO = 42
+
+
+def rect(d, x0, y0, w, h, color):
+    for y in range(y0, y0 + h):
+        for x in range(x0, x0 + w):
+            if 0 <= x < W and 0 <= y < H:
+                d[x, y] = color
+
+
+def arbolito(d, x0, rng):
+    # pino de 10 px de ancho con lucecitas
+    capas = [(4, 2), (3, 4), (2, 6), (1, 8), (0, 10), (0, 10)]
+    verde, sombra = (54, 104, 76, 255), (40, 84, 62, 255)
+    y = SUELO - 14
+    for off, ancho in capas:
+        for _ in range(2):
+            rect(d, x0 + off, y, ancho, 1, verde)
+            rect(d, x0 + off, y, 1, 1, sombra)
+            y += 1
+    rect(d, x0 + 4, SUELO - 2, 2, 2, (96, 64, 44, 255))
+    luces = [(232, 96, 110, 255), (120, 190, 240, 255), (250, 214, 110, 255)]
+    puestas = 0
+    while puestas < 4:
+        lx, ly = x0 + rng.randint(1, 8), SUELO - rng.randint(4, 12)
+        if 0 <= lx < W and d[lx, ly] == verde:
+            d[lx, ly] = rng.choice(luces)
+            puestas += 1
+
+
 def escena():
-    ella, el, perrita = sprite(ELLA), sprite(EL), sprite(PERRITA)
-    W, H = 80, 64
-    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    rng = random.Random(14)
+    img = Image.new("RGBA", (W, H), (30, 38, 80, 255))
     d = img.load()
-    # fondo: pared clara con un degradado suave
-    for y in range(H):
-        for x in range(W):
-            t = y / H
-            d[x, y] = (int(250 - 20 * t), int(236 - 20 * t), int(240 - 14 * t), 255)
-    # piso de baldosa
-    for y in range(52, H):
-        for x in range(W):
-            base = (226, 222, 228) if ((x // 8) + (y // 6)) % 2 else (212, 208, 216)
-            d[x, y] = base + (255,)
-    # corazoncitos
+    for y in range(SUELO):
+        rect(d, 0, y, W, 1, (28 + y // 6, 36 + y // 5, 76 + y // 4, 255))
+    # edificios del fondo con ventanitas encendidas
+    x = 0
+    while x < W:
+        ancho, alto = rng.randint(12, 20), rng.randint(22, 38)
+        top = SUELO - alto
+        color = rng.choice([(36, 46, 96), (42, 54, 108), (32, 42, 88)])
+        rect(d, x, top, ancho - 1, alto, color + (255,))
+        for wy in range(top + 3, SUELO - 4, 4):
+            for wx in range(x + 2, x + ancho - 3, 3):
+                if rng.random() < 0.55:
+                    rect(d, wx, wy, 1, 2, (250, 214, 110, 255))
+        x += ancho
+    for _ in range(26):
+        d[rng.randrange(W), rng.randrange(SUELO - 6)] = (244, 244, 255, 255)
+    for ax in (2, 30, 82, 108):
+        arbolito(d, ax, rng)
+    rect(d, 0, SUELO, W, H - SUELO, (232, 238, 250, 255))
+    for sx in range(2, W, 7):
+        rect(d, sx, SUELO + 1, 3, 1, (204, 214, 236, 255))
     corazon = [".QQ.QQ.", "QqQQQQQ", "QQQQQQQ", ".QQQQQ.", "..QQQ..", "...Q..."]
-    for ox, oy in [(6, 6), (66, 10), (38, 3)]:
-        for y, f in enumerate(corazon):
-            for x, c in enumerate(f):
-                if c != ".":
-                    d[ox + x, oy + y] = PALETA[c] + (255,)
-    img.alpha_composite(el, (34, 58 - el.height))
-    img.alpha_composite(ella, (14, 58 - ella.height))
-    img.alpha_composite(perrita, (52, 62 - perrita.height))
+    for cy, f in enumerate(corazon):
+        for cx, c in enumerate(f):
+            if c != ".":
+                d[57 + cx, 4 + cy] = PALETA[c] + (255,)
+    el, ella, perrita = sprite(EL), sprite(ELLA), sprite(PERRITA)
+    img.alpha_composite(el, (44, SUELO + 1 - el.height))
+    img.alpha_composite(ella, (61, SUELO + 1 - ella.height))
+    img.alpha_composite(perrita, (78, SUELO + 1 - perrita.height))
     return img
 
 
 if __name__ == "__main__":
     for nombre, txt in [("ella", ELLA), ("el", EL), ("perrita", PERRITA)]:
-        escalar(sprite(txt), 12).save(OUT / f"{nombre}.png")
+        escalar(sprite(txt), 16).save(OUT / f"{nombre}.png")
     escalar(escena(), 10).save(OUT / "nosotros.png")
     print("listo")
