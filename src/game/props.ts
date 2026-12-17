@@ -1,0 +1,313 @@
+import { blit, disc, ellipse, gridCanvas, rect, seeded, type Grid } from "./pixel";
+import type { Particles } from "./particles";
+import type { View } from "./scenes";
+
+/** Objeto interactivo del escenario (árbol, flor, farola...). */
+export interface Prop {
+  kind: string;
+  x: number; // centro en coordenadas de mundo
+  seed: number;
+  w: number;
+  h: number;
+  state: { a: number; b: number; until: number };
+}
+
+const SIZES: Record<string, [number, number]> = {
+  tree: [26, 38],
+  flower: [7, 10],
+  bench: [20, 10],
+  palm: [24, 40],
+  umbrella: [22, 26],
+  shell: [7, 5],
+  building: [40, 60],
+  lamp: [8, 34],
+  pine: [20, 34],
+  campfire: [14, 14],
+};
+
+export function makeProp(kind: string, x: number, seed: number): Prop {
+  const [w, h] = SIZES[kind] ?? [10, 10];
+  const r = seeded(seed);
+  return { kind, x, seed, w, h, state: { a: Math.floor(r() * 4), b: r() > 0.5 ? 1 : 0, until: 0 } };
+}
+
+export const propBase = (v: View) => v.groundY - 6;
+
+export function propHit(p: Prop, v: View, wx: number, y: number) {
+  const base = propBase(v);
+  return Math.abs(wx - p.x) <= p.w / 2 + 2 && y >= base - p.h - 2 && y <= base + 3;
+}
+
+const SHELL: Grid = ["..x..", ".xyx.", "xyxyx", "xxxxx"];
+
+export function drawProp(ctx: CanvasRenderingContext2D, p: Prop, v: View) {
+  const sx = Math.round(p.x - v.camX);
+  const gy = propBase(v);
+  const active = p.state.until > v.t;
+  const shake = active ? Math.round(Math.sin(v.t * 40)) : 0;
+  const r = seeded(p.seed);
+
+  switch (p.kind) {
+    case "tree": {
+      rect(ctx, sx - 3, gy - 16, 6, 16, "#6b4226");
+      rect(ctx, sx - 3, gy - 16, 2, 16, "#8a5a36");
+      rect(ctx, sx - 5, gy - 1, 10, 1, "#4a2e1a");
+      const cx = sx + shake;
+      const cy = gy - 26;
+      disc(ctx, cx, cy, 13, "#2f6b34");
+      disc(ctx, cx - 6, cy + 3, 9, "#2f6b34");
+      disc(ctx, cx + 6, cy + 3, 9, "#2f6b34");
+      disc(ctx, cx, cy, 12, "#3f8a43");
+      disc(ctx, cx - 6, cy + 3, 8, "#3f8a43");
+      disc(ctx, cx + 6, cy + 3, 8, "#3f8a43");
+      disc(ctx, cx - 3, cy - 4, 6, "#57a85a");
+      // frutitas
+      for (let i = 0; i < 5; i++) rect(ctx, cx - 9 + Math.round(r() * 18), cy - 6 + Math.round(r() * 12), 2, 2, "#e0435a");
+      break;
+    }
+    case "flower": {
+      const bloom = p.state.b === 1;
+      const colors = ["#ff7eb6", "#ffd84a", "#ffffff", "#b58cff"];
+      const c = colors[p.state.a % colors.length];
+      const sway = Math.round(Math.sin(v.t * 2 + p.seed) * 0.6);
+      rect(ctx, sx, gy - 6, 1, 6, "#3f8a43");
+      rect(ctx, sx + 1, gy - 3, 2, 1, "#57a85a");
+      if (bloom) {
+        rect(ctx, sx - 2 + sway, gy - 9, 5, 3, c);
+        rect(ctx, sx - 1 + sway, gy - 10, 3, 5, c);
+        rect(ctx, sx + sway, gy - 8, 1, 1, "#ffb000");
+      } else {
+        rect(ctx, sx - 1 + sway, gy - 8, 3, 2, "#57a85a");
+        rect(ctx, sx + sway, gy - 9, 1, 1, c);
+      }
+      break;
+    }
+    case "bench": {
+      rect(ctx, sx - 10, gy - 8, 20, 2, "#a8693a");
+      rect(ctx, sx - 10, gy - 5, 20, 2, "#8a5a36");
+      rect(ctx, sx - 9, gy - 3, 2, 3, "#3b3b4a");
+      rect(ctx, sx + 7, gy - 3, 2, 3, "#3b3b4a");
+      rect(ctx, sx - 10, gy - 11, 20, 2, "#a8693a");
+      break;
+    }
+    case "palm": {
+      for (let i = 0; i < 30; i++) {
+        const x = sx + Math.round(Math.sin(i / 10) * 4);
+        rect(ctx, x - 2, gy - i, 4, 1, i % 4 === 0 ? "#8a5a36" : "#a8763f");
+      }
+      const tx = sx + Math.round(Math.sin(3) * 4) + shake;
+      const ty = gy - 31;
+      const fronds = [
+        [-1, -0.3],
+        [1, -0.3],
+        [-1, 0.4],
+        [1, 0.4],
+        [0, -1],
+      ];
+      for (const [dx, dy] of fronds) {
+        for (let k = 0; k < 12; k++) {
+          const x = tx + Math.round(dx * k);
+          const y = ty + Math.round(dy * k + (k * k) / 18);
+          rect(ctx, x, y, 2, 2, k % 3 ? "#3f9a4a" : "#2f7a3a");
+        }
+      }
+      if (p.state.a > 0) {
+        disc(ctx, tx - 1, ty + 3, 2, "#6b4226");
+        disc(ctx, tx + 2, ty + 3, 2, "#6b4226");
+      }
+      break;
+    }
+    case "umbrella": {
+      const palettes = [
+        ["#ff5d7a", "#ffffff"],
+        ["#4a7bd1", "#ffd84a"],
+        ["#3fbf8a", "#ffffff"],
+        ["#b58cff", "#ffe9f2"],
+      ];
+      const [c1, c2] = palettes[p.state.a % palettes.length];
+      const spin = active ? Math.floor(v.t * 20) : 0;
+      rect(ctx, sx, gy - 22, 1, 22, "#5a4a3a");
+      for (let y = 0; y < 8; y++) {
+        const w = Math.round(Math.sqrt(1 - ((7 - y) / 8) ** 2) * 11);
+        for (let x = -w; x <= w; x++) {
+          const stripe = Math.floor((x + 12 + spin) / 4) % 2 === 0;
+          rect(ctx, sx + x, gy - 30 + y, 1, 1, stripe ? c1 : c2);
+        }
+      }
+      // toalla
+      rect(ctx, sx + 2, gy, 14, 3, c1);
+      rect(ctx, sx + 2, gy + 1, 14, 1, c2);
+      break;
+    }
+    case "shell": {
+      const img = gridCanvas("shell" + p.state.a, SHELL, {
+        x: p.state.a % 2 ? "#ffb3c7" : "#ffd9a0",
+        y: "#ffffff",
+      });
+      blit(ctx, img, sx - 2, gy + 2 - (active ? 2 : 0), p.state.b === 1);
+      break;
+    }
+    case "building": {
+      const walls = ["#7a4a6b", "#4a5a8a", "#8a5a4a", "#5a7a6a"];
+      const wall = walls[p.seed % walls.length];
+      const h = 50 + (p.seed % 3) * 6;
+      rect(ctx, sx - 20, gy - h, 40, h, wall);
+      rect(ctx, sx - 21, gy - h - 2, 42, 2, "#2b1d2e");
+      // ventanas
+      const lit = p.state.a;
+      let n = 0;
+      for (let wy = gy - h + 5; wy < gy - 22; wy += 9) {
+        for (let wx = sx - 16; wx < sx + 16; wx += 9) {
+          const on = ((lit >> n) & 1) === 1;
+          rect(ctx, wx, wy, 6, 6, "#2b1d2e");
+          rect(ctx, wx + 1, wy + 1, 4, 4, on ? "#ffd46b" : "#3a3a5a");
+          if (on) rect(ctx, wx + 1, wy + 1, 2, 1, "#fff2b8");
+          n++;
+        }
+      }
+      // café con toldo
+      for (let x = -20; x < 20; x++) rect(ctx, sx + x, gy - 20, 1, 4, Math.floor((x + 20) / 4) % 2 ? "#ffffff" : "#e0435a");
+      rect(ctx, sx - 6, gy - 14, 12, 14, "#2b1d2e");
+      rect(ctx, sx - 5, gy - 13, 10, 13, "#a8693a");
+      rect(ctx, sx + 2, gy - 7, 1, 1, "#ffd46b");
+      rect(ctx, sx - 18, gy - 13, 10, 8, "#ffd46b");
+      rect(ctx, sx + 8, gy - 13, 10, 8, "#ffd46b");
+      break;
+    }
+    case "lamp": {
+      const on = p.state.b === 1;
+      if (on) {
+        ctx.globalAlpha = 0.18 + Math.sin(v.t * 3) * 0.03;
+        disc(ctx, sx, gy - 31, 10, "#ffe9a0");
+        ctx.globalAlpha = 0.12;
+        ellipse(ctx, sx, gy + 1, 12, 3, "#ffe9a0");
+        ctx.globalAlpha = 1;
+      }
+      rect(ctx, sx - 1, gy - 30, 2, 30, "#3b3b4a");
+      rect(ctx, sx - 3, gy - 2, 6, 2, "#3b3b4a");
+      rect(ctx, sx - 3, gy - 34, 6, 4, "#3b3b4a");
+      rect(ctx, sx - 2, gy - 33, 4, 2, on ? "#ffe9a0" : "#6a6a7a");
+      break;
+    }
+    case "pine": {
+      rect(ctx, sx - 2, gy - 6, 4, 6, "#6b4226");
+      const tiers = 3;
+      for (let t = 0; t < tiers; t++) {
+        const top = gy - 32 + t * 8;
+        for (let y = 0; y < 12; y++) {
+          const w = Math.round(3 + y * (0.6 + t * 0.15));
+          rect(ctx, sx - w + (t === 0 ? shake : 0), top + y, w * 2 + 1, 1, y < 3 ? "#ffffff" : y % 4 === 0 ? "#2f5a4a" : "#3f7a5a");
+        }
+      }
+      break;
+    }
+    case "campfire": {
+      const boost = active ? 1.6 : 1;
+      rect(ctx, sx - 6, gy - 2, 12, 2, "#6b4226");
+      rect(ctx, sx - 4, gy - 3, 8, 1, "#8a5a36");
+      for (let i = 0; i < 6; i++) {
+        const fh = Math.round((4 + Math.abs(Math.sin(v.t * 9 + i * 1.7)) * 6) * boost);
+        const fx = sx - 3 + i;
+        rect(ctx, fx, gy - 3 - fh, 1, fh, i % 2 ? "#ff8a3a" : "#ffb83a");
+        rect(ctx, fx, gy - 3 - Math.round(fh / 2), 1, Math.round(fh / 2), "#ffe26a");
+      }
+      ctx.globalAlpha = 0.15;
+      disc(ctx, sx, gy - 6, 12, "#ffb83a");
+      ctx.globalAlpha = 1;
+      break;
+    }
+  }
+}
+
+/** Reacción al tocar un objeto. */
+export function tapProp(p: Prop, parts: Particles, v: View) {
+  const gy = propBase(v);
+  p.state.until = v.t + 0.5;
+  switch (p.kind) {
+    case "tree":
+      for (let i = 0; i < 8; i++) {
+        parts.spawn("leaf", p.x + (Math.random() - 0.5) * 22, gy - 26 + (Math.random() - 0.5) * 14, {
+          vy: 10 + Math.random() * 10,
+          life: 2.5,
+          color: i % 3 ? "#57a85a" : "#e0435a",
+        });
+      }
+      if (Math.random() < 0.5) parts.spawn("bird", p.x, gy - 34, { vx: 34, vy: -18, life: 4, color: "#2b1d2e" });
+      break;
+    case "flower":
+      p.state.b = p.state.b ? 0 : 1;
+      if (p.state.b) {
+        parts.sparkle(p.x, gy - 8, 6, "#fff6b0");
+        parts.spawn("butterfly", p.x, gy - 10, { vy: -8, life: 5, color: "#ff8fc8" });
+      } else {
+        p.state.a++;
+        for (let i = 0; i < 5; i++) parts.spawn("petal", p.x, gy - 8, { vy: -5 + Math.random() * 10, vx: (Math.random() - 0.5) * 20, life: 1.5, color: "#ff9ec7" });
+      }
+      break;
+    case "bench":
+      parts.burstHearts(p.x, gy - 12, 4);
+      break;
+    case "palm":
+      p.state.until = v.t + 0.6;
+      if (p.state.a > 0) {
+        p.state.a--;
+        parts.spawn("coconut", p.x + 1, gy - 28, { vx: 14 - Math.random() * 28, vy: -10, gravity: 220, life: 3, floor: gy + 4 });
+      } else {
+        p.state.a = 2;
+        parts.sparkle(p.x, gy - 30, 5, "#bff7a8");
+      }
+      break;
+    case "umbrella":
+      p.state.a++;
+      p.state.until = v.t + 0.4;
+      break;
+    case "shell":
+      p.state.b = p.state.b ? 0 : 1;
+      p.state.a++;
+      parts.sparkle(p.x, gy, 6, "#ffffff");
+      break;
+    case "building": {
+      const before = p.state.a;
+      p.state.a = Math.floor(Math.random() * 1024) | (Math.random() < 0.3 ? 1023 : 0);
+      if (p.state.a === before) p.state.a = before ^ 0b101010101;
+      parts.burstHearts(p.x, gy - 24, 3);
+      break;
+    }
+    case "lamp":
+      p.state.b = p.state.b ? 0 : 1;
+      if (p.state.b) parts.sparkle(p.x, gy - 32, 6, "#ffe9a0");
+      break;
+    case "pine":
+      for (let i = 0; i < 16; i++) {
+        parts.spawn("snow", p.x + (Math.random() - 0.5) * 18, gy - 30 + Math.random() * 22, {
+          vy: 12 + Math.random() * 12,
+          life: 1.8,
+          color: "#ffffff",
+        });
+      }
+      break;
+    case "campfire":
+      p.state.until = v.t + 1.2;
+      for (let i = 0; i < 12; i++) {
+        parts.spawn("spark", p.x + (Math.random() - 0.5) * 6, gy - 8, {
+          vx: (Math.random() - 0.5) * 20,
+          vy: -20 - Math.random() * 30,
+          life: 1 + Math.random(),
+          color: i % 2 ? "#ffb83a" : "#ffe26a",
+        });
+      }
+      break;
+  }
+}
+
+/** Ambiente de algunos objetos (chispas de la fogata). */
+export function ambientProp(p: Prop, parts: Particles, v: View, dt: number) {
+  if (p.kind === "campfire" && Math.random() < dt * 3) {
+    parts.spawn("spark", p.x + (Math.random() - 0.5) * 4, propBase(v) - 8, {
+      vy: -14 - Math.random() * 10,
+      vx: (Math.random() - 0.5) * 6,
+      life: 0.9,
+      color: "#ffb83a",
+    });
+  }
+}
