@@ -24,6 +24,12 @@ const SIZES: Record<string, [number, number]> = {
   pine: [20, 34],
   campfire: [14, 14],
   xmasTree: [16, 26],
+  bars: [36, 18],
+  ball: [14, 14],
+  stretcher: [32, 14],
+  skeleton: [14, 30],
+  frailejon: [12, 18],
+  cow: [20, 14],
   snowman: [14, 26],
   gifts: [20, 12],
 };
@@ -207,6 +213,96 @@ export function drawProp(ctx: CanvasRenderingContext2D, p: Prop, v: View) {
     case "xmasTree":
       drawXmasTree(ctx, p, v, sx, gy, shake);
       break;
+    case "bars": {
+      // barras paralelas de rehabilitación
+      for (const dx of [-17, 16]) {
+        rect(ctx, sx + dx, gy - 14, 2, 14, "#8a8fa6");
+        rect(ctx, sx + dx - 1, gy - 1, 4, 1, "#5a5e78");
+      }
+      for (const y of [gy - 15, gy - 12]) {
+        rect(ctx, sx - 18, y, 37, 2, "#c9ced9");
+        rect(ctx, sx - 18, y, 37, 1, "#eef1f6");
+      }
+      rect(ctx, sx - 16, gy - 1, 33, 1, "#4fb3a5");
+      break;
+    }
+    case "ball": {
+      const colors = ["#ff8fb8", "#7cc8ff", "#b58cff", "#7fd174"];
+      const c = colors[p.state.a % colors.length];
+      const t0 = p.state.until - v.t;
+      const hop = t0 > 0 ? Math.round(Math.abs(Math.sin(t0 * 9)) * 8 * t0) : 0;
+      ctx.globalAlpha = 0.2;
+      ellipse(ctx, sx, gy, 6, 1, "#000000");
+      ctx.globalAlpha = 1;
+      disc(ctx, sx, gy - 6 - hop, 6, "#2b1d2e");
+      disc(ctx, sx, gy - 6 - hop, 5, c);
+      disc(ctx, sx - 2, gy - 8 - hop, 2, "#ffffff");
+      break;
+    }
+    case "stretcher": {
+      // camilla con su papel y almohada
+      rect(ctx, sx - 14, gy - 8, 2, 8, "#8a8fa6");
+      rect(ctx, sx + 12, gy - 8, 2, 8, "#8a8fa6");
+      rect(ctx, sx - 16, gy - 12, 32, 5, "#2b1d2e");
+      rect(ctx, sx - 15, gy - 11, 30, 3, "#4fb3a5");
+      rect(ctx, sx - 15, gy - 11, 30, 1, "#7fd1c4");
+      rect(ctx, sx - 8, gy - 12, 18, 1, "#ffffff");
+      rect(ctx, sx + 8, gy - 14, 7, 3, "#ffffff");
+      break;
+    }
+    case "skeleton": {
+      const wig = active ? Math.round(Math.sin(v.t * 30)) : 0;
+      const y0 = gy - 28;
+      rect(ctx, sx, y0 + 8, 1, 20, "#8a8fa6");
+      rect(ctx, sx - 4, gy - 1, 9, 1, "#5a5e78");
+      disc(ctx, sx + wig, y0 + 3, 3, "#f4f1e8");
+      rect(ctx, sx - 1 + wig, y0 + 2, 1, 2, "#2b1d2e");
+      rect(ctx, sx + 1 + wig, y0 + 2, 1, 2, "#2b1d2e");
+      rect(ctx, sx - 1 + wig, y0 + 6 + (active ? 1 : 0), 3, 1, "#f4f1e8");
+      rect(ctx, sx, y0 + 7, 1, 10, "#f4f1e8");
+      for (let i = 0; i < 3; i++) rect(ctx, sx - 3, y0 + 9 + i * 2, 7, 1, "#f4f1e8");
+      rect(ctx, sx - 4, y0 + 8, 1, 7 - wig, "#f4f1e8");
+      rect(ctx, sx + 4, y0 + 8 - (active ? 3 : 0), 1, 7, "#f4f1e8");
+      rect(ctx, sx - 2, y0 + 17, 5, 2, "#f4f1e8");
+      rect(ctx, sx - 2, y0 + 19, 1, 8, "#f4f1e8");
+      rect(ctx, sx + 2, y0 + 19, 1, 8, "#f4f1e8");
+      break;
+    }
+    case "frailejon": {
+      // planta típica del páramo
+      const bloom = p.state.b === 1;
+      rect(ctx, sx - 1, gy - 10, 3, 10, "#6b5a4a");
+      rect(ctx, sx - 1, gy - 10, 1, 10, "#8a7766");
+      ellipse(ctx, sx, gy - 12, 5, 3, "#8fa67a");
+      ellipse(ctx, sx, gy - 13, 4, 2, "#b6c9a0");
+      for (const dx of [-5, -3, 3, 5]) rect(ctx, sx + dx, gy - 11 + Math.abs(dx) / 2, 1, 2, "#cfdcbf");
+      if (bloom) {
+        for (const dx of [-3, 0, 3]) {
+          rect(ctx, sx + dx, gy - 18, 1, 4, "#8fa67a");
+          rect(ctx, sx + dx - 1, gy - 19, 3, 2, "#f7d870");
+        }
+      }
+      break;
+    }
+    case "cow": {
+      const hop = active ? 2 : 0;
+      const chew = Math.floor(v.t * 3) % 2;
+      const y = gy - 11 - hop;
+      rect(ctx, sx - 8, y + 2, 14, 6, "#2b1d2e");
+      rect(ctx, sx - 7, y + 3, 12, 4, "#ffffff");
+      rect(ctx, sx - 5, y + 3, 3, 2, "#2b1d2e");
+      rect(ctx, sx + 1, y + 5, 3, 2, "#2b1d2e");
+      for (const dx of [-7, -4, 2, 4]) rect(ctx, sx + dx, y + 8, 1, 3 + hop, "#2b1d2e");
+      rect(ctx, sx - 9, y + 3, 1, 4, "#2b1d2e");
+      // cabeza
+      rect(ctx, sx + 5, y, 6, 6, "#2b1d2e");
+      rect(ctx, sx + 6, y + 1, 4, 4, "#ffffff");
+      rect(ctx, sx + 7, y + 4 + chew, 4, 2, "#f2a3b0");
+      rect(ctx, sx + 8, y + 2, 1, 1, "#2b1d2e");
+      rect(ctx, sx + 5, y - 1, 1, 1, "#e8d2b0");
+      rect(ctx, sx + 10, y - 1, 1, 1, "#e8d2b0");
+      break;
+    }
     case "snowman": {
       const hop = active ? Math.round(Math.sin((p.state.until - v.t) * Math.PI * 2) * 4) : 0;
       disc(ctx, sx, gy - 6, 6, "#cfd8ea");
@@ -403,6 +499,29 @@ export function tapProp(p: Prop, parts: Particles, v: View) {
       p.state.a++;
       parts.sparkle(p.x + 3, gy - 14, 8, "#f7d870");
       parts.burstHearts(p.x + 3, gy - 14, 5);
+      break;
+    case "bars":
+      parts.sparkle(p.x, gy - 15, 8, "#ffffff");
+      parts.burstHearts(p.x, gy - 18, 3);
+      break;
+    case "ball":
+      p.state.until = v.t + 1;
+      p.state.a++;
+      break;
+    case "stretcher":
+      parts.burstHearts(p.x, gy - 14, 4);
+      break;
+    case "skeleton":
+      p.state.until = v.t + 0.6;
+      parts.sparkle(p.x, gy - 26, 5, "#ffffff");
+      break;
+    case "frailejon":
+      p.state.b = p.state.b ? 0 : 1;
+      parts.sparkle(p.x, gy - 17, 6, "#f7d870");
+      break;
+    case "cow":
+      p.state.until = v.t + 0.4;
+      parts.burstHearts(p.x + 8, gy - 14, 2);
       break;
     case "xmasTree":
       p.state.a++;

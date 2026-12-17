@@ -31,7 +31,12 @@ export function ProfileModal({ id, onClose }: { id: ProfileId; onClose: () => vo
           </div>
         </div>
         <p className="profile-tagline">
-          {profile.tagline} · <em>“{profile.nickname}”</em>
+          {profile.tagline}
+          {profile.nicknameBy && (
+            <>
+              {" "}· <em>“{profile.nickname}”</em> <small>({profile.nicknameBy})</small>
+            </>
+          )}
         </p>
         <p className="profile-about">{profile.about}</p>
         <dl className="profile-facts">

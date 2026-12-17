@@ -13,6 +13,7 @@ import {
   drawParty,
   drawWorld,
   makeParty,
+  partyModeAt,
   pokeActor,
   SPACING,
   START_X,
@@ -20,7 +21,8 @@ import {
   updateParty,
   type Marker,
 } from "@/game/world";
-import { allMemories, daysSince, formatDate, loadCustomMemories, saveCustomMemories } from "@/lib/storage";
+import { daysSince, formatDate } from "@/lib/storage";
+import { useMemories } from "@/lib/useMemories";
 import { useLoop, usePixelCanvas } from "@/lib/usePixelCanvas";
 import { AddMemoryModal } from "./AddMemoryModal";
 import { MemoryModal } from "./MemoryModal";
@@ -31,12 +33,15 @@ const TIP_KEY = "nuestra-historia:tip-seen";
 
 export function HistoryGame() {
   const { canvasRef, size, toCanvas } = usePixelCanvas();
-  const [custom, setCustom] = useState<Memory[]>([]);
-  const memories = useMemo(() => allMemories(custom), [custom]);
-  const world = useMemo(() => createWorld(memories), [memories]);
+  const { memories, addMemory, deleteMemory: removeMemory, addPhotos, removePhoto } = useMemories();
+  // el mundo solo se reconstruye si cambian los recuerdos (no al agregar fotos)
+  const worldKey = memories.map((m) => `${m.id}:${m.date}:${m.scene}:${m.transport ?? ""}`).join("|");
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const world = useMemo(() => createWorld(memories), [worldKey]);
 
   const [near, setNear] = useState<Marker | null>(null);
-  const [openMemory, setOpenMemory] = useState<Memory | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const openMemory = memories.find((m) => m.id === openId) ?? null;
   const [adding, setAdding] = useState(false);
   const [profile, setProfile] = useState<ProfileId | null>(null);
   const [days, setDays] = useState<number | null>(null);
@@ -54,7 +59,6 @@ export function HistoryGame() {
   });
 
   useEffect(() => {
-    setCustom(loadCustomMemories());
     setDays(daysSince(TOGETHER_SINCE));
     setTip(!localStorage.getItem(TIP_KEY));
   }, []);
@@ -75,7 +79,7 @@ export function HistoryGame() {
       setExpression(g.party.her, m.mood, g.t, 9999);
       setExpression(g.party.dog, m.mood === "sad" ? "neutral" : "happy", g.t, 9999);
       g.parts.burstHearts(g.party.x, view().groundY - 28, 6);
-      setOpenMemory(m);
+      setOpenId(m.id);
     },
     [view],
   );
@@ -83,7 +87,7 @@ export function HistoryGame() {
   const closeMemory = () => {
     const g = s.current;
     g.party.him.until = g.party.her.until = g.party.dog.until = 0;
-    setOpenMemory(null);
+    setOpenId(null);
   };
 
   useLoop((dt, t) => {
@@ -94,6 +98,7 @@ export function HistoryGame() {
     const k = g.keys;
     const keyDir = (k.has("ArrowRight") || k.has("d") ? 1 : 0) - (k.has("ArrowLeft") || k.has("a") ? 1 : 0);
     const dir = paused ? 0 : ((g.hold || keyDir) as -1 | 0 | 1);
+    g.party.mode = partyModeAt(world, g.party.x);
     updateParty(g.party, dir, dt, 16, world.endX - 24);
 
     const v0 = view();
@@ -113,6 +118,15 @@ export function HistoryGame() {
       }
     }
 
+    // humito del escape de la moto
+    if (g.party.mode.moto && g.party.moving && Math.random() < dt * 14) {
+      g.parts.spawn("spark", g.party.x - g.party.facing * 14, v.groundY - 4, {
+        vx: -g.party.facing * (10 + Math.random() * 10),
+        vy: -4 - Math.random() * 6,
+        life: 0.6,
+        color: "#c9ced9",
+      });
+    }
     ambientWorld(world, g.parts, v, dt);
     g.parts.update(dt);
     drawWorld(ctx, world, v, found);
@@ -169,21 +183,17 @@ export function HistoryGame() {
     onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
   });
 
-  const saveMemory = (m: Memory) => {
-    const next = [...custom, m];
-    setCustom(next);
-    saveCustomMemories(next);
+  const saveMemory = async (m: Memory, files: FileList | null) => {
+    await addMemory(m, files);
     setAdding(false);
-    // caminar hasta el nuevo recuerdo
-    const idx = allMemories(next).findIndex((x) => x.id === m.id);
+    // ir hasta el nuevo recuerdo
+    const idx = [...memories, m].sort((a, b) => a.date.localeCompare(b.date)).findIndex((x) => x.id === m.id);
     s.current.party.x = START_X + idx * SPACING - 8;
     s.current.party.dogX = s.current.party.x - 28;
   };
 
-  const deleteMemory = (m: Memory) => {
-    const next = custom.filter((x) => x.id !== m.id);
-    setCustom(next);
-    saveCustomMemories(next);
+  const deleteMemory = async (m: Memory) => {
+    await removeMemory(m);
     closeMemory();
   };
 
@@ -245,6 +255,8 @@ export function HistoryGame() {
           total={memories.length}
           onClose={closeMemory}
           onDelete={openMemory.custom ? () => deleteMemory(openMemory) : undefined}
+          onAddPhotos={(files) => addPhotos(openMemory.id, files)}
+          onRemovePhoto={(ref) => removePhoto(openMemory.id, ref)}
         />
       )}
       {adding && <AddMemoryModal onSave={saveMemory} onClose={() => setAdding(false)} />}

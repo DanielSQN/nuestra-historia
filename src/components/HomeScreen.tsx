@@ -3,7 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ProfileId } from "@/data/profiles";
-import { PROFILES } from "@/data/profiles";
+import { useMemories } from "@/lib/useMemories";
+import { GalleryModal } from "./GalleryModal";
+import { MapModal } from "./MapModal";
+import { FRAME_ICON, FRAME_PALETTE, PIN_ICON, PIN_PALETTE, PixelIcon } from "./PixelIcon";
 import { Particles } from "@/game/particles";
 import { blit, gridCanvas } from "@/game/pixel";
 import { drawProp, makeProp, propHit, tapProp, type Prop } from "@/game/props";
@@ -21,6 +24,8 @@ export function HomeScreen() {
   const { canvasRef, size, toCanvas } = usePixelCanvas();
   const [profile, setProfile] = useState<ProfileId | null>(null);
   const [leaving, setLeaving] = useState(false);
+  const [panel, setPanel] = useState<"fotos" | "mapa" | null>(null);
+  const { memories, addPhotos, removePhoto } = useMemories();
   const state = useRef({
     parts: new Particles(),
     party: makeParty(0),
@@ -86,8 +91,9 @@ export function HomeScreen() {
     const v = view();
     const who = partyHit(s.party, v, x, y);
     if (who) {
+      // un solo toque abre su perfil
       pokeActor(s.party, who, s.parts, v);
-      setTimeout(() => setProfile(WHO_TO_PROFILE[who]), 250);
+      setTimeout(() => setProfile(WHO_TO_PROFILE[who]), 200);
       return;
     }
     for (let i = s.props.length - 1; i >= 0; i--) {
@@ -117,15 +123,27 @@ export function HomeScreen() {
         </button>
       </div>
 
-      <nav className="home-people" aria-label="Conócenos">
-        {(Object.keys(PROFILES) as ProfileId[]).map((id) => (
-          <button key={id} className="pixel-btn small" onClick={() => setProfile(id)}>
-            {PROFILES[id].name}
-          </button>
-        ))}
+      <nav className="home-actions" aria-label="Nuestras cosas">
+        <button className="sign-btn" onClick={() => setPanel("fotos")}>
+          <PixelIcon grid={FRAME_ICON} palette={FRAME_PALETTE} scale={4} />
+          <span className="sign-strings" aria-hidden />
+          <span className="sign-board">Nuestras fotos</span>
+        </button>
+        <button className="sign-btn" onClick={() => setPanel("mapa")}>
+          <PixelIcon grid={PIN_ICON} palette={PIN_PALETTE} scale={4} />
+          <span className="sign-strings" aria-hidden />
+          <span className="sign-board">Nuestro mapa</span>
+        </button>
       </nav>
+      <p className="home-hint">toca a Santiago, a Majito o a Lulú</p>
 
       {profile && <ProfileModal id={profile} onClose={() => setProfile(null)} />}
+      {panel === "fotos" && (
+        <GalleryModal memories={memories} onClose={() => setPanel(null)} onAddPhotos={addPhotos} onRemovePhoto={removePhoto} />
+      )}
+      {panel === "mapa" && (
+        <MapModal memories={memories} onClose={() => setPanel(null)} onAddPhotos={addPhotos} onRemovePhoto={removePhoto} />
+      )}
       <div className={`fade ${leaving ? "on" : ""}`} />
     </main>
   );

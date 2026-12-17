@@ -4,7 +4,8 @@ import type { Particles } from "./particles";
 import { ambientProp, drawProp, makeProp, propBase, propHit, tapProp, type Prop } from "./props";
 import { SCENES, type SceneId, type View } from "./scenes";
 import { characterFrame, type CharacterDef, type Expression } from "./sprites/character";
-import { DOG, HER, HIM } from "./sprites/couple";
+import { DOG, HER, HER_SCRUBS, HIM, HIM_CRUTCHES } from "./sprites/couple";
+import { drawCrutches, drawMoto } from "./rides";
 
 // ------------------------------------------------------------ Mundo
 
@@ -187,6 +188,12 @@ export function tapWorld(
   return { type: "sky" };
 }
 
+/** Modo de la pareja según el recuerdo en el que estamos. */
+export function partyModeAt(world: World, x: number): PartyMode {
+  const m = world.markers[regionAt(world, x)]?.memory;
+  return { outfit: m?.scene === "fisio" ? "fisio" : "normal", moto: m?.transport === "moto" };
+}
+
 export function ambientWorld(world: World, parts: Particles, v: View, dt: number) {
   const center = v.camX + v.W / 2;
   const reg = world.regions[regionAt(world, center)];
@@ -227,7 +234,7 @@ export function drawActor(
   x: number,
   feetY: number,
   t: number,
-  opts: { walking?: boolean; flip?: boolean; hop?: number } = {},
+  opts: { walking?: boolean; flip?: boolean; hop?: number; noShadow?: boolean } = {},
 ) {
   const step = Math.floor(t * 8) % 4;
   const legFrame = opts.walking ? [1, 0, 2, 0][step] : 0;
@@ -239,11 +246,19 @@ export function drawActor(
     legFrame,
     tailFrame,
   });
-  // sombra
-  ctx.globalAlpha = 0.25;
-  rect(ctx, Math.round(x) + 3, feetY, img.width - 6, 1, "#000000");
-  ctx.globalAlpha = 1;
+  if (!opts.noShadow) {
+    ctx.globalAlpha = 0.25;
+    rect(ctx, Math.round(x) + 3, feetY + 1, img.width - 6, 1, "#000000");
+    ctx.globalAlpha = 1;
+  }
   blit(ctx, img, x, feetY - img.height + 1 + bob - (opts.hop ?? 0), opts.flip);
+}
+
+export interface PartyMode {
+  /** "fisio": él en muletas y ella con su uniforme (el día del reencuentro) */
+  outfit: "normal" | "fisio";
+  /** vamos en moto */
+  moto: boolean;
 }
 
 export interface Party {
@@ -253,6 +268,7 @@ export interface Party {
   dogX: number;
   dogFacing: 1 | -1;
   dogHopUntil: number;
+  mode: PartyMode;
   him: Actor;
   her: Actor;
   dog: Actor;
@@ -266,20 +282,23 @@ export function makeParty(x: number): Party {
     dogX: x - 28,
     dogFacing: 1,
     dogHopUntil: 0,
+    mode: { outfit: "normal", moto: false },
     him: makeActor(),
     her: makeActor(),
     dog: makeActor("happy"),
   };
 }
 
+const dogGap = (p: Party) => (p.mode.moto ? 32 : 28);
+
 export function updateParty(p: Party, dir: -1 | 0 | 1, dt: number, minX: number, maxX: number) {
-  const SPEED = 55;
+  const SPEED = p.mode.moto ? 95 : p.mode.outfit === "fisio" ? 35 : 55;
   p.moving = dir !== 0;
   if (dir !== 0) {
     p.facing = dir;
     p.x = Math.max(minX, Math.min(maxX, p.x + dir * SPEED * dt));
   }
-  const target = p.x - p.facing * 28;
+  const target = p.x - p.facing * dogGap(p);
   const diff = target - p.dogX;
   if (Math.abs(diff) > 1) {
     p.dogX += diff * Math.min(1, dt * 3.5);
@@ -289,31 +308,57 @@ export function updateParty(p: Party, dir: -1 | 0 | 1, dt: number, minX: number,
   }
 }
 
-const himX = (p: Party) => p.x - 15;
-const herX = (p: Party) => p.x + 1;
+/** Dónde se dibuja cada uno (borde izquierdo del sprite y línea de los pies). */
+export function partyLayout(p: Party, groundY: number) {
+  if (p.mode.moto) {
+    const d = p.facing;
+    return {
+      him: { x: p.x + d * 3 - 7, feet: groundY - 5 },
+      her: { x: p.x - d * 7 - 7, feet: groundY - 4 },
+    };
+  }
+  return { him: { x: p.x - 16, feet: groundY }, her: { x: p.x + 2, feet: groundY } };
+}
 
 export function drawParty(ctx: CanvasRenderingContext2D, p: Party, v: View) {
   const hopT = p.dogHopUntil - v.t;
   const hop = hopT > 0 ? Math.round(Math.sin((1 - hopT / 0.5) * Math.PI) * 6) : 0;
-  const dogWalking = Math.abs(p.x - p.facing * 28 - p.dogX) > 2;
+  const dogWalking = Math.abs(p.x - p.facing * dogGap(p) - p.dogX) > 2;
   const back = p.dogFacing === 1;
+  const L = partyLayout(p, v.groundY);
+  const fisio = p.mode.outfit === "fisio";
+  const himDef = fisio ? HIM_CRUTCHES : HIM;
+  const herDef = fisio ? HER_SCRUBS : HER;
+
   const drawDog = () =>
-    drawActor(ctx, DOG, p.dog, p.dogX - v.camX - 9, v.groundY, v.t, {
-      walking: dogWalking,
-      hop,
-    });
+    drawActor(ctx, DOG, p.dog, p.dogX - v.camX - 9, v.groundY, v.t, { walking: dogWalking, hop });
   if (back) drawDog();
-  drawActor(ctx, HIM, p.him, himX(p) - v.camX, v.groundY, v.t, { walking: p.moving });
-  drawActor(ctx, HER, p.her, herX(p) - v.camX, v.groundY, v.t + 0.07, { walking: p.moving });
+
+  if (p.mode.moto) {
+    drawActor(ctx, herDef, p.her, L.her.x - v.camX, L.her.feet, v.t + 0.07, { noShadow: true });
+    drawActor(ctx, himDef, p.him, L.him.x - v.camX, L.him.feet, v.t, { noShadow: true });
+    drawMoto(ctx, p.x - v.camX, v.groundY, v.t, p.moving, p.facing);
+  } else {
+    // con muletas: va a saltitos y las muletas se balancean
+    const step = Math.floor(v.t * 5) % 2;
+    drawActor(ctx, himDef, p.him, L.him.x - v.camX, L.him.feet, v.t, {
+      walking: p.moving && !fisio,
+      hop: fisio && p.moving ? step : 0,
+    });
+    if (fisio) drawCrutches(ctx, L.him.x - v.camX, L.him.feet, p.moving ? (step ? 1 : -1) * p.facing : 0);
+    drawActor(ctx, herDef, p.her, L.her.x - v.camX, L.her.feet, v.t + 0.07, { walking: p.moving });
+  }
   if (!back) drawDog();
 }
 
 export function partyHit(p: Party, v: View, wx: number, y: number): "him" | "her" | "dog" | null {
   const gy = v.groundY;
+  const L = partyLayout(p, gy);
   if (Math.abs(wx - p.dogX) <= 9 && y >= gy - 17 && y <= gy + 2) return "dog";
-  if (wx >= herX(p) && wx <= herX(p) + 14 && y >= gy - 26 && y <= gy + 1) return "her";
-  if (wx >= himX(p) && wx <= himX(p) + 14 && y >= gy - 26 && y <= gy + 1) return "him";
-  return null;
+  const inside = (b: { x: number; feet: number }) => wx >= b.x && wx <= b.x + 14 && y >= b.feet - 26 && y <= b.feet + 1;
+  // el que va adelante se dibuja encima, así que se revisa primero
+  if (p.mode.moto) return inside(L.him) ? "him" : inside(L.her) ? "her" : null;
+  return inside(L.her) ? "her" : inside(L.him) ? "him" : null;
 }
 
 /** Reacción estándar al tocar a un personaje. */
@@ -328,6 +373,7 @@ export function pokeActor(p: Party, who: "him" | "her" | "dog", parts: Particles
   const actor = who === "him" ? p.him : p.her;
   const options: Expression[] = ["happy", "love", "surprised"];
   setExpression(actor, options[Math.floor(Math.random() * options.length)], v.t);
-  const x = who === "him" ? himX(p) + 7 : herX(p) + 7;
-  parts.burstHearts(x, gy - 28, 4);
+  const L = partyLayout(p, gy);
+  const b = who === "him" ? L.him : L.her;
+  parts.burstHearts(b.x + 7, b.feet - 28, 4);
 }

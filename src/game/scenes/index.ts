@@ -1,7 +1,7 @@
 import { disc, ellipse, rect, seeded, skyBands } from "../pixel";
 import type { Particles } from "../particles";
 
-export type SceneId = "parque" | "playa" | "ciudad" | "montana" | "navidad";
+export type SceneId = "fisio" | "parque" | "ciudad" | "campo" | "playa" | "montana" | "navidad";
 
 export interface View {
   W: number;
@@ -28,6 +28,8 @@ export interface SceneDef {
 }
 
 export const SCENE_LIST: { id: SceneId; name: string }[] = [
+  { id: "fisio", name: "Consultorio" },
+  { id: "campo", name: "Campo / embalse" },
   { id: "parque", name: "Parque" },
   { id: "playa", name: "Playa" },
   { id: "ciudad", name: "Ciudad" },
@@ -402,4 +404,132 @@ const navidad: SceneDef = {
   },
 };
 
-export const SCENES: Record<SceneId, SceneDef> = { parque, playa, ciudad, montana, navidad };
+// ---------------------------------------------------------------- CONSULTORIO
+// El consultorio de fisioterapia donde nos reencontramos.
+const fisio: SceneDef = {
+  id: "fisio",
+  name: "Consultorio",
+  props: ["bars", "ball", "stretcher", "skeleton"],
+  backdrop(ctx, v) {
+    const { W, H, t, camX } = v;
+    const floor = v.groundY - 6;
+    // pared
+    rect(ctx, 0, 0, W, floor, "#dff1ec");
+    for (let x = 0; x < W; x++) if (wrap(x + camX, 6) === 0) rect(ctx, x, 0, 1, floor - 22, "#d3e9e3");
+    // zócalo
+    rect(ctx, 0, floor - 22, W, 22, "#b9ddd4");
+    rect(ctx, 0, floor - 22, W, 2, "#ffffff");
+    rect(ctx, 0, floor - 1, W, 1, "#8fc4b8");
+    // ventanas, cuadros y reloj (se mueven con el mundo)
+    const slot = 120;
+    const first = Math.floor(camX / slot) - 1;
+    for (let i = first; i < first + Math.ceil(W / slot) + 2; i++) {
+      const x = Math.round(i * slot - camX);
+      // ventana con cielo
+      const wy = floor - 78;
+      rect(ctx, x + 10, wy, 40, 32, "#ffffff");
+      rect(ctx, x + 12, wy + 2, 36, 28, "#9edbff");
+      rect(ctx, x + 12, wy + 20, 36, 10, "#b8e6ff");
+      const cx = x + 14 + Math.round(wrap(t * 3 + i * 13, 40));
+      if (cx < x + 44) {
+        rect(ctx, cx, wy + 8, 6, 2, "#ffffff");
+        rect(ctx, cx + 1, wy + 7, 3, 1, "#ffffff");
+      }
+      rect(ctx, x + 29, wy + 2, 2, 28, "#ffffff");
+      rect(ctx, x + 12, wy + 15, 36, 2, "#ffffff");
+      rect(ctx, x + 8, wy + 32, 44, 2, "#c9e3dc");
+      // cartel con cruz
+      rect(ctx, x + 64, floor - 70, 14, 14, "#ffffff");
+      rect(ctx, x + 69, floor - 67, 4, 8, "#ff5d7a");
+      rect(ctx, x + 67, floor - 65, 8, 4, "#ff5d7a");
+      // póster de anatomía: un pie (¡el tobillo!)
+      rect(ctx, x + 86, floor - 74, 18, 24, "#2b1d2e");
+      rect(ctx, x + 87, floor - 73, 16, 22, "#fff6e9");
+      rect(ctx, x + 92, floor - 70, 3, 10, "#f2c29b");
+      rect(ctx, x + 92, floor - 61, 8, 3, "#f2c29b");
+      rect(ctx, x + 93, floor - 62, 2, 2, "#e0435a");
+      rect(ctx, x + 89, floor - 55, 12, 1, "#7cc8ff");
+      // reloj
+      const rx = x + 110;
+      disc(ctx, rx, floor - 80, 6, "#2b1d2e");
+      disc(ctx, rx, floor - 80, 5, "#ffffff");
+      const a = t * 0.5 + i;
+      rect(ctx, rx + Math.round(Math.cos(a) * 3), floor - 80 + Math.round(Math.sin(a) * 3), 1, 1, "#2b1d2e");
+      rect(ctx, rx, floor - 80, 1, 1, "#e0435a");
+    }
+  },
+  ground(ctx, v, x0, x1) {
+    const top = v.groundY - 6;
+    rect(ctx, x0, top, x1 - x0, v.H - top, "#e8c9a0");
+    for (let x = Math.floor(x0); x < x1; x++) {
+      const wx = Math.round(x + v.camX);
+      if (wrap(wx, 16) === 0) rect(ctx, x, top, 1, v.H - top, "#d6b48a");
+    }
+    for (let y = top + 6; y < v.H; y += 7) rect(ctx, x0, y, x1 - x0, 1, "#d6b48a");
+  },
+  skyTap(p, wx, y) {
+    p.burstHearts(wx, y, 3);
+  },
+};
+
+// ---------------------------------------------------------------- CAMPO / EMBALSE
+// Montañas verdes de Cundinamarca, embalse y frailejones (Neusa, Sibaté, Cabrera).
+const campo: SceneDef = {
+  id: "campo",
+  name: "Campo / embalse",
+  props: ["frailejon", "pine", "frailejon", "cow"],
+  backdrop(ctx, v) {
+    const horizon = v.groundY - 8;
+    skyBands(ctx, v.W, v.H, ["#5aa7e0", "#6fb7ea", "#86c6f0", "#a3d5f5", "#c5e6f8"], horizon);
+    for (let i = 0; i < 4; i++) {
+      const x = wrap(i * 90 + v.t * (2 + i) - v.camX * 0.1, v.W + 60) - 30;
+      cloud(ctx, x, 16 + i * 13, i % 2 ? 1 : 1.3);
+    }
+    ridge(ctx, v, horizon - 34, 14, 0.018, 0.1, "#7d9fbf", 2);
+    ridge(ctx, v, horizon - 22, 12, 0.026, 0.2, "#5f8f6f", 5);
+    ridge(ctx, v, horizon - 12, 8, 0.04, 0.3, "#4f8a55", 8);
+    // embalse
+    const lake = horizon - 14;
+    rect(ctx, 0, lake, v.W, 8, "#4a86c0");
+    rect(ctx, 0, lake, v.W, 1, "#8cc4ec");
+    for (let i = 0; i < 14; i++) {
+      const r = seeded(i + 50);
+      const x = Math.round(wrap(r() * v.W - v.camX * 0.35 + Math.sin(v.t + i) * 2, v.W));
+      if (Math.sin(v.t * 2 + i) > 0) rect(ctx, x, lake + 2 + Math.round(r() * 5), 3, 1, "#cfe8fb");
+    }
+    // pinos al borde del embalse
+    const off = v.camX * 0.4;
+    for (let i = Math.floor(off / 11) - 1; i < Math.floor(off / 11) + v.W / 11 + 2; i++) {
+      if (wrap(i * 7, 3) === 0) continue;
+      const x = Math.round(i * 11 - off);
+      const h = 8 + wrap(i * 5, 4) * 2;
+      for (let y = 0; y < h; y++) rect(ctx, x - Math.round(y / 3), lake - h + y + 4, Math.round(y / 3) * 2 + 1, 1, "#2f5e45");
+    }
+    ridge(ctx, v, horizon + 2, 3, 0.06, 0.5, "#6fb35f", 1);
+  },
+  ground(ctx, v, x0, x1) {
+    const top = v.groundY - 8;
+    rect(ctx, x0, top, x1 - x0, v.H - top, "#5ea852");
+    rect(ctx, x0, top, x1 - x0, 2, "#86cc74");
+    // carretera para la moto
+    rect(ctx, x0, v.groundY - 3, x1 - x0, 8, "#5a5a66");
+    rect(ctx, x0, v.groundY - 3, x1 - x0, 1, "#787887");
+    rect(ctx, x0, v.groundY + 5, x1 - x0, 1, "#3e3e48");
+    for (let x = Math.floor(x0); x < x1; x++) {
+      const wx = Math.round(x + v.camX);
+      if (wrap(wx, 14) < 6) rect(ctx, x, v.groundY + 1, 1, 1, "#f7d870");
+      if (wrap(wx * 7, 23) === 0) rect(ctx, x, top - 1, 1, 2, "#86cc74");
+      if (wrap(wx * 13, 31) === 0) rect(ctx, x, v.groundY + 10 + wrap(wx, 3) * 4, 2, 1, "#4a9445");
+    }
+  },
+  skyTap(p, wx, y, v) {
+    if (y > v.groundY - 24) {
+      for (let i = 0; i < 6; i++)
+        p.spawn("drop", wx, y, { vx: (Math.random() - 0.5) * 30, vy: -25 - Math.random() * 20, gravity: 120, life: 0.7, color: "#cfe8fb" });
+      return;
+    }
+    for (let i = 0; i < 3; i++) p.spawn("bird", wx - i * 6, y + i * 3, { vx: 28 + i * 4, vy: -6, life: 4, color: "#2b1d2e" });
+  },
+};
+
+export const SCENES: Record<SceneId, SceneDef> = { fisio, parque, ciudad, campo, playa, montana, navidad };

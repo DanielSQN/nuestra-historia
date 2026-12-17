@@ -21,6 +21,7 @@ export const HIM: CharacterDef = {
     e: "#0f1016", // lentes
     f: "#7996c2", // reflejo de los lentes
     g: "#422d22", // barba
+    G: "#8a6248", // barba corta (mentón)
     h: "#f0f2e9", // dientes / suela
     i: "#363041", // ropa
     j: "#4e495d", // ropa luz
@@ -42,10 +43,10 @@ export const HIM: CharacterDef = {
     "adefeeeefeeeda",
     ".aceecccceeca.",
     ".accccddcccca.",
-    ".aggcggggcgga.",
-    ".agghhhhhhgga.",
-    ".agggggggggga.",
-    "..agggggggga..",
+    ".acgcggggcgca.",
+    ".acghhhhhhgca.",
+    ".accggggggcca.",
+    "..acGGGGGGca..",
     "...aaiiiiaa...",
     ".aaiiiiiiiiaa.",
     "aiiiiiiiiiiiia",
@@ -65,10 +66,10 @@ export const HIM: CharacterDef = {
     y: 6,
     patches: {
       happy: [K14, K14, K14, K14, K14, K14, K14], // sonrisa con dientes (como el diseño)
-      neutral: [K14, K14, K14, K14, ".aggcggggcgga.", ".agggaaaaggga.", K14],
+      neutral: [K14, K14, K14, K14, ".acgcggggcgca.", ".acgaggggagca.", ".accgaaaagcca."],
       love: ["adeLeLcceLeLda", "adeeLeeeeLeeda", K14, K14, K14, K14, K14],
-      surprised: [K14, K14, K14, K14, ".aggcaaaacgga.", ".aggaqqqqagga.", ".agggaaaaggga."],
-      sad: [K14, K14, ".acTecccceeca.", K14, ".aggcggggcgga.", ".agggaaaaggga.", ".aggaggggagga."],
+      surprised: [K14, K14, K14, K14, ".acgcaaaacgca.", ".acgaqqqqagca.", ".accgaaaagcca."],
+      sad: [K14, K14, ".acTecccceeca.", K14, ".acgcggggcgca.", ".acggaaaaggca.", ".accaggggacca."],
     },
   },
   // con lentes no se le ven los ojos: en vez de parpadear, brillan
@@ -207,5 +208,48 @@ export const DOG: CharacterDef = {
       ["..aahhhhhhhhhhaa..", "...aahhhhhhhahha..", "....aaaaaaaaaaaa.."],
       ["..aahhhhhhhhhhaa..", "..ahhahhhhhhhaa...", "..aaaaaaaaaaaa...."],
     ],
+  },
+};
+
+// ------------------------------------------------------------------ VARIANTES
+// El día del reencuentro: él con el tobillo derecho fracturado (yeso + muletas)
+// y ella con su uniforme rosado de fisioterapeuta.
+
+const swapRows = (grid: string[], from: number, to: number, map: Record<string, string>) =>
+  grid.map((row, y) => (y < from || y > to ? row : row.replace(/./g, (c) => map[c] ?? c)));
+
+// Su pierna derecha es la que queda a la izquierda de la pantalla (vista de frente).
+const CAST_LEGS = [".alllllllllla.", ".awwwwaalllla.", ".awwwwaalllla.", ".akkkkaahhhha.", ".aaaaa..aaaaa."];
+
+export const HIM_CRUTCHES: CharacterDef = {
+  ...HIM,
+  id: "him-crutches",
+  base: [...HIM.base.slice(0, 21), ...CAST_LEGS],
+  legs: { y: 21, frames: [CAST_LEGS] },
+};
+
+const herScrubBase = swapRows(
+  swapRows(swapRows(HER.base, 13, 20, { i: "P", s: "P" }), 21, 23, { t: "Q", i: "Q" }),
+  24,
+  24,
+  { i: "W" },
+);
+
+export const HER_SCRUBS: CharacterDef = {
+  ...HER,
+  id: "her-scrubs",
+  palette: { ...HER.palette, P: "#f48fb8", Q: "#d9669a", W: "#ffffff", Y: "#fff6e9" },
+  base: [
+    ...herScrubBase.slice(0, 13),
+    "abbaPPnnPPabba", // cuello en V
+    "abaPPPPPPPPaba",
+    "abaPPPPPPYPaba", // carnet
+    ...herScrubBase.slice(16),
+  ],
+  legs: {
+    y: 21,
+    frames: HER.legs.frames.map((f) =>
+      f.map((row, i) => row.replace(/./g, (c) => (c === "t" || (c === "i" && i < 3) ? "Q" : c === "i" ? "W" : c))),
+    ),
   },
 };
